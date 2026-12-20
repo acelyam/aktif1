@@ -1,0 +1,1087 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Katılımcı Yanıtları & Etkinlik Sonuç Ekranı — Yenilikçi Sınıf 2026</title>
+<style>
+  :root {
+    --navy: #002f87;
+    --navy-dark: #001f5c;
+    --navy-soft: #eef4ff;
+    --teal: #1bcfc9;
+    --teal-dark: #0d7a77;
+    --teal-soft: #e6faf9;
+    --bg: #f3f6fb;
+    --card: #ffffff;
+    --border: #d2deed;
+    --text: #0f172a;
+    --muted: #334155;
+    --ok: #047857;
+    --ok-bg: #ecfdf5;
+    --ok-border: #6ee7b7;
+    --err: #b91c1c;
+    --err-bg: #fef2f2;
+    --warn-bg: #fffbeb;
+    --warn-txt: #92400e;
+    --zoom: 1;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, Roboto, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* TOP BAR */
+  .topbar {
+    background: var(--navy);
+    color: #fff;
+    padding: 12px 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    box-shadow: 0 3px 14px rgba(0,31,92,0.28);
+    position: sticky;
+    top: 0;
+    z-index: 30;
+  }
+  .brand { display: flex; align-items: center; gap: 11px; }
+  .brand-dot {
+    width: 38px; height: 38px; border-radius: 10px;
+    background: linear-gradient(135deg, var(--teal), #38bdf8);
+    color: var(--navy-dark); display: grid; place-items: center; font-weight: 900; font-size: 16px;
+  }
+  .brand h1 { font-size: 18px; font-weight: 900; }
+  .brand small { display: block; font-size: 12.5px; color: #bae6fd; font-weight: 600; }
+
+  .controls { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+  .btn {
+    background: rgba(255,255,255,0.14); color: #fff; border: 1.5px solid rgba(255,255,255,0.26);
+    border-radius: 9px; padding: 8px 13px; font-size: 14px; font-weight: 800; cursor: pointer;
+    text-decoration: none; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+  }
+  .btn:hover { background: rgba(255,255,255,0.25); }
+  .btn.teal { background: var(--teal); color: var(--navy-dark); border-color: var(--teal); }
+  .btn.amber { background: #f59e0b; color: #1e1b4b; border-color: #fbbf24; }
+  .btn.ok { background: var(--ok); color: #fff; border-color: var(--ok); }
+  .btn.danger { background: #dc2626; color: #fff; border-color: #ef4444; }
+  .status-pill {
+    padding: 6px 13px; border-radius: 999px; font-size: 13.5px; font-weight: 800;
+    background: rgba(27,207,201,0.2); border: 1.5px solid var(--teal); color: #ccfbf1;
+  }
+
+  /* MAIN LAYOUT */
+  .layout {
+    display: grid;
+    grid-template-columns: 330px 1fr;
+    flex: 1;
+    max-width: 1620px;
+    width: 100%;
+    margin: 0 auto;
+    gap: 18px;
+    padding: 18px 20px 30px;
+  }
+  @media (max-width: 980px) { .layout { grid-template-columns: 1fr; } }
+
+  /* SIDEBAR */
+  .sidebar {
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: 18px;
+    padding: 16px;
+    height: fit-content;
+    max-height: calc(100vh - 104px);
+    overflow-y: auto;
+    position: sticky;
+    top: 82px;
+  }
+  .sidebar h2 { font-size: 16px; color: var(--navy); margin-bottom: 10px; font-weight: 900; }
+  .filter-pills { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 12px; }
+  .f-pill {
+    background: #eef2f7; border: 1.5px solid var(--border); color: var(--navy);
+    border-radius: 999px; padding: 5px 11px; font-size: 12.5px; font-weight: 800; cursor: pointer;
+  }
+  .f-pill.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+  .act-list { display: flex; flex-direction: column; gap: 7px; }
+  .act-item {
+    text-align: left; background: #f8fafd; border: 1.5px solid var(--border);
+    border-radius: 12px; padding: 10px 12px; cursor: pointer; transition: all .15s;
+  }
+  .act-item:hover { border-color: var(--navy); background: #fff; }
+  .act-item.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+  .act-item-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 800; }
+  .act-item .cnt-badge { background: var(--teal-soft); color: var(--teal-dark); padding: 2px 8px; border-radius: 999px; }
+  .act-item.active .cnt-badge { background: var(--teal); color: var(--navy-dark); }
+  .act-item strong { display: block; font-size: 14px; margin-top: 4px; line-height: 1.3; }
+
+  /* CONTENT AREA */
+  .main {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    zoom: var(--zoom);
+  }
+  .summary-strip {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 12px;
+  }
+  .sum-card {
+    background: linear-gradient(135deg, var(--navy) 0%, #0b46a8 100%);
+    color: #fff; border-radius: 16px; padding: 16px 20px;
+  }
+  .sum-card span { display: block; font-size: 13.5px; color: #bae6fd; font-weight: 700; }
+  .sum-card strong { display: block; font-size: 34px; color: var(--teal); font-weight: 900; margin-top: 4px; }
+
+  .panel {
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: 20px;
+    padding: 24px 28px;
+    box-shadow: 0 8px 26px rgba(0,47,135,0.06);
+  }
+  .panel-head {
+    display: flex; justify-content: space-between; align-items: flex-start; gap: 14px;
+    flex-wrap: wrap; border-bottom: 2px solid #edf2f7; padding-bottom: 14px; margin-bottom: 18px;
+  }
+  .panel-head h2 { font-size: clamp(24px, 2.5vw, 34px); color: var(--navy); font-weight: 900; line-height: 1.2; }
+  .panel-head .sub { font-size: 16.5px; color: var(--muted); margin-top: 4px; font-weight: 600; }
+  .badge {
+    display: inline-block; background: var(--teal-soft); color: var(--teal-dark);
+    border: 1.5px solid #7ee2dd; padding: 4px 12px; border-radius: 999px; font-size: 13px; font-weight: 800; margin-bottom: 6px;
+  }
+
+  /* QUESTION RESULT CARDS */
+  .q-result-card {
+    background: #f8fafd; border: 1.5px solid var(--border); border-radius: 16px;
+    padding: 20px 22px; margin-bottom: 16px;
+  }
+  .q-res-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
+  .q-res-title { font-size: 20px; font-weight: 800; color: var(--text); line-height: 1.38; flex: 1; }
+  .acc-pill { background: var(--ok-bg); color: var(--ok); border: 1.5px solid var(--ok-border); padding: 5px 13px; border-radius: 999px; font-size: 15px; font-weight: 900; white-space: nowrap; }
+  .acc-pill.neutral { background: var(--navy-soft); color: var(--navy); border-color: #bfd4ff; }
+
+  .opt-bar-list { display: flex; flex-direction: column; gap: 10px; }
+  .opt-bar-row {
+    background: #fff; border: 2px solid var(--border); border-radius: 12px; padding: 12px 15px;
+  }
+  .opt-bar-row.is-answer { border-color: var(--ok); background: var(--ok-bg); }
+  .opt-bar-meta { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 17px; font-weight: 700; margin-bottom: 7px; flex-wrap: wrap; }
+  .bar-track { height: 14px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+  .bar-fill { height: 100%; background: linear-gradient(90deg, var(--navy), var(--teal)); border-radius: 999px; transition: width .3s; }
+  .opt-bar-row.is-answer .bar-fill { background: linear-gradient(90deg, #047857, #10b981); }
+
+  .voters-line { font-size: 14px; color: var(--muted); margin-top: 6px; font-weight: 600; }
+  .explain-box {
+    margin-top: 12px; background: var(--ok-bg); border-left: 5px solid var(--ok);
+    border-radius: 10px; padding: 12px 15px; font-size: 16px; color: #065f46; font-weight: 600; line-height: 1.45;
+  }
+
+  /* RESPONSE WALL CARDS (WARMUP & 3-2-1 EXIT TICKETS) */
+  .wall-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 14px; }
+  .post-card {
+    background: #f8fafd; border: 1.5px solid var(--border); border-left: 6px solid var(--navy);
+    border-radius: 14px; padding: 16px 18px;
+  }
+  .post-author { font-size: 14.5px; font-weight: 900; color: var(--teal-dark); margin-bottom: 6px; }
+  .post-body { font-size: 18px; color: var(--text); font-weight: 600; line-height: 1.45; }
+  .exit-field { margin-top: 8px; font-size: 16px; line-height: 1.45; }
+  .exit-field b { color: var(--navy); }
+
+  /* PARTICIPANT TABLE */
+  .p-table { width: 100%; border-collapse: collapse; margin-top: 14px; font-size: 16px; }
+  .p-table th, .p-table td { padding: 11px 14px; border-bottom: 1.5px solid var(--border); text-align: left; }
+  .p-table th { background: var(--navy-soft); color: var(--navy); font-weight: 900; }
+
+  .empty-state {
+    text-align: center; padding: 40px 20px; background: #f8fafd; border: 2px dashed var(--border);
+    border-radius: 16px; color: var(--muted); font-size: 17.5px; line-height: 1.6;
+  }
+
+  @media print {
+    .topbar, .sidebar, .no-print { display: none !important; }
+    .layout { grid-template-columns: 1fr; padding: 0; }
+    .panel { box-shadow: none; border: none; }
+  }
+  .auth-backdrop {
+    position: fixed; inset: 0; background: rgba(0,22,64,0.68); backdrop-filter: blur(4px);
+    display: none; align-items: center; justify-content: center; padding: 16px; z-index: 90;
+  }
+  .auth-backdrop.open { display: flex; }
+  .auth-box {
+    background: #fff; border-radius: 18px; max-width: 440px; width: 100%; padding: 24px 26px;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.35); border: 2px solid var(--border);
+  }
+  .auth-field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+  .auth-field label { font-size: 14.5px; font-weight: 800; color: var(--navy); }
+  .auth-field input {
+    width: 100%; padding: 11px 13px; border: 2px solid var(--border); border-radius: 10px;
+    font-size: 15.5px; font-family: inherit;
+  }
+  .auth-field input:focus { outline: none; border-color: var(--navy); }
+  .auth-err {
+    display: none; background: var(--err-bg); border: 1.5px solid #fca5a5; color: var(--err);
+    border-radius: 10px; padding: 9px 12px; font-size: 14px; font-weight: 700; margin-bottom: 12px;
+  }
+  .auth-err.show { display: block; }
+
+  /* FULL MOBILE PHONE MODE FOR RESULTS PAGE */
+  body.mobile-mode { overflow-x: hidden; }
+  body.mobile-mode .topbar { padding: 10px 12px; gap: 8px; }
+  body.mobile-mode .brand h1 { font-size: 16px; }
+  body.mobile-mode .brand small { display: none; }
+  body.mobile-mode .controls { width: 100%; gap: 6px; }
+  body.mobile-mode .controls .btn, body.mobile-mode .status-pill { font-size: 12.5px; padding: 7px 10px; }
+  body.mobile-mode .layout { grid-template-columns: 1fr !important; padding: 10px; gap: 12px; max-width: 600px; }
+  body.mobile-mode .sidebar { position: static; max-height: 290px; }
+  body.mobile-mode .summary-strip { grid-template-columns: repeat(2, 1fr) !important; gap: 8px; }
+  body.mobile-mode .sum-card strong { font-size: 24px; }
+  body.mobile-mode .panel { padding: 14px 13px; zoom: 1 !important; overflow-wrap: anywhere; }
+  body.mobile-mode .panel-head h2 { font-size: 20px; }
+  body.mobile-mode .wall-grid { grid-template-columns: 1fr !important; }
+  body.mobile-mode .q-result-card { padding: 13px; }
+  body.mobile-mode .q-res-title { font-size: 16.5px; }
+  body.mobile-mode .opt-bar-meta { font-size: 14px; }
+  body.mobile-mode .p-table { display: block; overflow-x: auto; font-size: 13.5px; }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-dot">📊</div>
+    <div>
+      <h1>Katılımcı Yanıtları & Etkinlik Sonuç Ekranı</h1>
+      <small>Çankırı Hacı Murad-ı Veli İmam Hatip Ortaokulu · 21–25 Aralık 2026 · 15:30 – 19:35</small>
+    </div>
+  </div>
+  <div class="controls">
+    <span class="status-pill" id="connStatus">⏳ Bağlanıyor...</span>
+    <button class="btn" id="resMobileBtn" onclick="toggleResMobileMode()" title="Cep telefonu görünümüne geç / çık">📱 Cep Modu</button>
+    <button class="btn teal" id="revealBtn" onclick="toggleReveal()">👁️ Doğru Cevabı Göster</button>
+    <button class="btn" id="anonBtn" onclick="toggleAnon()">🔒 İsimleri Gizle</button>
+    <button class="btn" onclick="adjustZoom(-0.08)">A−</button>
+    <button class="btn" onclick="adjustZoom(0.08)">A+</button>
+    <button class="btn amber" onclick="loadDemoData()" title="Sunucu olmadan veya prova için örnek sınıf yanıtlarını göster">✨ Örnek Veri</button>
+    <button class="btn" onclick="window.print()">🖨️ Yazdır</button>
+    <button class="btn danger" onclick="clearCurrentOrAll()" title="Yalnızca eğitici girişiyle yeni eğitim için tüm yanıtları temizler">🧹 Yeni Eğitim İçin Temizle</button>
+    <a class="btn ok" href="index.html">◀ Sunuma Dön</a>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="sidebar">
+    <h2 id="sidebarTitle">📋 Etkinlik Seçin</h2>
+    <div class="filter-pills" id="dayFilters">
+      <button class="f-pill active" onclick="setDayFilter('all', this)">Tümü</button>
+      <button class="f-pill" onclick="setDayFilter(0, this)">Genel</button>
+      <button class="f-pill" onclick="setDayFilter(1, this)">1. Gün</button>
+      <button class="f-pill" onclick="setDayFilter(2, this)">2. Gün</button>
+      <button class="f-pill" onclick="setDayFilter(3, this)">3. Gün</button>
+      <button class="f-pill" onclick="setDayFilter(4, this)">4. Gün</button>
+      <button class="f-pill" onclick="setDayFilter(5, this)">5. Gün</button>
+    </div>
+    <div class="act-list" id="actList"></div>
+  </aside>
+
+  <main class="main">
+    <div class="summary-strip" id="summaryStrip"></div>
+    <section class="panel" id="resultsPanel"></section>
+  </main>
+</div>
+
+<!-- TRAINER AUTH MODAL FOR PROTECTED RESET -->
+<div class="auth-backdrop" id="resAuthModal" onclick="if(event.target===this) closeResAuthModal()">
+  <div class="auth-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;">
+      <div>
+        <span class="badge">🔒 EĞİTİCİ YETKİSİ GEREKLİ</span>
+        <h2 style="color:var(--navy);font-size:21px;margin-top:6px;">Tüm Yanıtları Temizle (Yeni Eğitim)</h2>
+      </div>
+      <button class="btn" style="background:#eef2f7;color:var(--navy);border-color:var(--border);" onclick="closeResAuthModal()">✕</button>
+    </div>
+    <p style="font-size:14.5px;color:var(--muted);margin-bottom:14px;line-height:1.45;">
+      Kayıtlı tüm katılımcı yanıtlarını, şablonları ve senaryoları farklı bir eğitim için temizlemek üzere <b>Eğitici Girişi</b> yapın.
+    </p>
+    <div class="auth-err" id="resAuthErr">❌ Hatalı kullanıcı adı veya şifre! Lütfen tekrar deneyin.</div>
+    <form onsubmit="submitResTrainerLogin(event)" autocomplete="off">
+      <div class="auth-field">
+        <label for="resUserInput">👤 Kullanıcı Adı</label>
+        <input id="resUserInput" type="text" placeholder="Kullanıcı adınızı girin" autocomplete="off" required>
+      </div>
+      <div class="auth-field">
+        <label for="resPassInput">🔑 Şifre</label>
+        <input id="resPassInput" type="password" placeholder="Şifrenizi girin" autocomplete="off" required>
+      </div>
+      <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:14px;">
+        <button type="button" class="btn" style="background:#eef2f7;color:var(--navy);border-color:var(--border);" onclick="closeResAuthModal()">İptal</button>
+        <button type="submit" class="btn danger">🔓 Doğrula & Devam Et</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+const ACTIVITIES = [{"key": "warmup:2", "kind": "warmup", "slide_id": 2, "day": 0, "day_label": "Genel", "title": "Hoş Geldiniz! Cep Telefonunuzla Hemen Bağlanalım", "badge": "CANLI AKTİVİTE #1 · CEP TELEFONUYLA İLK KATILIM", "prompt": "“Branşım ... ve bu 5 günlük eğitimden en somut beklentim ...”"}, {"key": "warmup:5", "kind": "warmup", "slide_id": 5, "day": 1, "day_label": "1. Gün", "title": "Dürüstçe Konuşalım: Aktif Öğrenme Mümkün mü?", "badge": "CANLI AKTİVİTE #2 · GERÇEK ZORLUKLARIMIZI KONUŞALIM", "prompt": "“Aktif öğrenmeyi sınıflarımızda uygulamak zor; çünkü ...”"}, {"key": "quiz:q_profiles", "kind": "quiz", "quiz_id": "q_profiles", "slide_id": 6, "day": 1, "day_label": "1. Gün", "title": "Doğru Öğretmeni Seç! (5 Öğretmen Profili)", "badge": "ÇEVRİMİÇİ ETKİLEŞİMLİ TEST #1 · TELEFONLA OYNA", "questions": [{"q": "“Eğitimin daha öğrenci merkezli olması gerektiğine inanıyoruz ama ya akıllı tahta kilitlenirse, ya teknik bir aksaklık yaşarsak diye çekiniyoruz.” diyen profil hangisidir?", "options": ["Yenilikçi Öğretmen", "Endişeli Öğretmen", "Memnun Öğretmen", "Geleneksel Öğretmen"], "answer": 1, "explanation": "Endişeli Öğretmen değişime isteklidir; ancak teknik arıza veya yetersizlik kaygısı yaşar. Küçük adımlar ve meslektaş desteğiyle hızla güven kazanır."}, {"q": "“Akıllı tahtayı ve çevrim içi testleri rahatça kullanıyoruz; ancak ders anlatım tarzımız ve öğrenci rollerimiz hâlâ eski düzenle aynı.” ifadesi hangi profili tanımlar?", "options": ["Dijital Öğretmen", "Yenilikçi Öğretmen", "Endişeli Öğretmen", "Geleneksel Öğretmen"], "answer": 0, "explanation": "Dijital Öğretmen araçları iyi kullanır; onu 'Yenilikçi Öğretmen' yapan adım, teknolojiyi aktif öğrenme yöntemleri ve esnek sınıf düzeniyle birleştirmektir."}, {"q": "“Ara sıra basit dijital uygulamalar kullansak da yıllardır sürdürdüğümüz yöntemden gayet hoşnuduz; köklü bir değişiklik ihtiyacı hissetmiyoruz.” diyen profil hangisidir?", "options": ["Endişeli Öğretmen", "Dijital Öğretmen", "Memnun Öğretmen", "Yenilikçi Öğretmen"], "answer": 2, "explanation": "Memnun Öğretmen mevcut durumundan tatmin olduğu için değişim ihtiyacı hissetmez; öğrenci motivasyonundaki artışı görünce yeni yöntemlere açılır."}, {"q": "“Sınıfta yeni pedagojik yöntemler denemekten korkmuyoruz; teknolojiyi öğrencinin düşünmesi ve üretmesi için yardımcı bir araç olarak kullanıyoruz.” diyen profil hangisidir?", "options": ["Dijital Öğretmen", "Memnun Öğretmen", "Geleneksel Öğretmen", "Yenilikçi Öğretmen"], "answer": 3, "explanation": "Yenilikçi Öğretmen; Alan Tasarımı, Pedagoji (Öğretim Yöntemi) ve Teknoloji üçgenini öğrenci merkezli biçimde dengeler."}, {"q": "“Öğretmen anlatır, öğrenci sessizce dinler ve deftere geçirir; teknolojinin derse gerçek bir katkı sunduğuna inanmıyoruz.” yaklaşımı hangi profile aittir?", "options": ["Geleneksel Öğretmen", "Dijital Öğretmen", "Yenilikçi Öğretmen", "Endişeli Öğretmen"], "answer": 0, "explanation": "Geleneksel Öğretmen tek yönlü aktarımı esas alır. Bu eğitimde kimseyi yargılamadan, herkesin rahatlıkla uygulayabileceği pratik ilk adımları birlikte keşfediyoruz."}]}, {"key": "quiz:q_21yy_tymm", "kind": "quiz", "quiz_id": "q_21yy_tymm", "slide_id": 8, "day": 1, "day_label": "1. Gün", "title": "21. Yüzyıl Becerileri & TYMM Temel Kavram Testi", "badge": "ÇEVRİMİÇİ ETKİLEŞİMLİ TEST #2 · HIZLI PEKİŞTİRME", "questions": [{"q": "İletişim, iş birliği, empati ve eleştirel düşünme gibi yumuşak (insani) beceriler en etkili biçimde nasıl kazandırılır?", "options": ["Yalnızca lise son sınıfta ayrı bir seçmeli ders açarak", "Ayrı bir ders yerine her dersin kendi konuları içinde, uygulama ve yapıcı geri bildirimle", "Öğrencilere bu becerilerin sözlük tanımlarını ezberleterek", "Sadece yazılı sınav sorusu sorarak"], "answer": 1, "explanation": "Yumuşak beceriler erken yaşta ve tüm derslerin (İngilizce, Fen, Sosyal, Türkçe, Matematik, Din Kültürü, Beden Eğitimi, Rehberlik) doğal bağlamında gelişir."}, {"q": "TYMM (Türkiye Yüzyılı Maarif Modeli) içinde yer alan KB1, KB2 ve KB3 kısaltmaları neyi ifade eder?", "options": ["Üç farklı sınıf büyüklüğünü", "Temel (KB1), Bütünleşik (KB2) ve Üst Düzey Düşünme (KB3) kavramsal becerilerini", "Üç farklı bilgisayar markasını", "Yalnızca Matematik dersindeki 3 konuyu"], "answer": 1, "explanation": "KB1 (Temel), KB2 (Bütünleşik) ve KB3 (Üst Düzey Düşünme) öğrenme sürecinde birbiriyle iç içe çalışan beceri katmanlarıdır."}, {"q": "TTKB (Talim ve Terbiye Kurulu Başkanlığı) 21. Yüzyıl Beceri Modeli hangi bütüncül yapıdan oluşur?", "options": ["Yalnızca 2 bilgisayar becerisinden", "7 ana beceri sınıfı, 46 alt beceri ve bunları çevreleyen 11 temel değerden", "Yalnızca yabancı dil ve kodlamadan", "Sadece ezber kurallarından"], "answer": 1, "explanation": "Model; 7 ana beceri sınıfı, 46 alt beceri ve 11 temel değerle öğrencinin hem zihinsel hem ahlaki gelişimini birlikte ele alır."}, {"q": "“Öğrenmeyi Öğrenme” becerisi bir ortaokul öğrencisine ne kazandırır?", "options": ["Öğretmenin her söylediğini kelimesi kelimesine kopyalamayı", "Kendi öğrenme yollarını keşfetmeyi, bilgiye güvenilir kaynaklardan ulaşmayı ve yaşam boyu bağımsız öğrenebilmeyi", "Sadece sınavdan bir gün önce ezber yapmayı", "Teknolojiyi hiç kullanmamayı"], "answer": 1, "explanation": "Öğrenmeyi öğrenme, öğrencinin kendi öğrenme sorumluluğunu almasını sağlayan en kalıcı yaşam becerisidir."}, {"q": "Rehberlik, Sosyal Bilgiler ve Din Kültürü derslerinde öğrencinin empati kurması, duygularını tanıması ve sorumluluk alması TYMM'deki hangi kısaltmayla doğrudan ilişkilidir?", "options": ["SDB (Sosyal-Duygusal Öğrenme Becerileri)", "STL (Üç Boyutlu Model Dosyası)", "LDR (Işık Sensörü)", "GND (Topraklama Hattı)"], "answer": 0, "explanation": "SDB (Sosyal-Duygusal Öğrenme Becerileri), öğrencinin kendini tanıması, empati kurması ve sağlıklı ilişkiler geliştirmesiyle ilgilidir."}]}, {"key": "quiz:q_4c_cell", "kind": "quiz", "quiz_id": "q_4c_cell", "slide_id": 11, "day": 1, "day_label": "1. Gün", "title": "“Bitki Hücresi” Dersini 4C ile Dönüştürelim!", "badge": "ÇEVRİMİÇİ ETKİLEŞİMLİ TEST #3 · 4C DÖNÜŞÜMÜ", "questions": [{"q": "Öğrencilerin “Bitki hücresinde kloroplast olmasaydı doğada hangi zincirleme sonuçlar oluşurdu?” sorusuyla mikroskop verilerini incelemesi hangi 4C becerisine odaklanır?", "options": ["İletişim", "Eleştirel Düşünme", "İş Birliği", "Yaratıcılık"], "answer": 1, "explanation": "Eleştirel Düşünme: Bilgiyi ezberlemek yerine sorgulama, kanıt arama ve neden-sonuç ilişkisi kurmadır."}, {"q": "Sınıf 4'erli takımlara ayrılıp her öğrenci 2 organelin görevini araştırarak 'Hücre Şehri' tablosunu ortak dijital panoda birleştiriyor:", "options": ["İş Birliği", "Yaratıcılık", "Eleştirel Düşünme", "İletişim"], "answer": 0, "explanation": "İş Birliği: Açık görev dağılımı yaparak ortak bir ürün için takım sinerjisi oluşturmaktır."}, {"q": "Tahtadan deftere kopyalamak yerine, öğrenciler dijital tasarım aracı veya 3B (üç boyutlu) modelleme ile kendi özgün hücre maketlerini tasarlıyor:", "options": ["Eleştirel Düşünme", "İletişim", "Yaratıcılık", "İş Birliği"], "answer": 2, "explanation": "Yaratıcılık: Öğrenilen bilgileri birleştirerek yeni ve özgün bir somut veya dijital ürün ortaya koymaktır."}, {"q": "Takımlar ürettikleri hücre modellerini dinleyici arkadaşlarına sunuyor ve 'İki Yıldız Bir Dilek' ile yapıcı akran geri bildirimi alıyor:", "options": ["Yaratıcılık", "Eleştirel Düşünme", "İş Birliği", "İletişim"], "answer": 3, "explanation": "İletişim: Fikirleri ve ürünü hedef kitleye (dinleyici arkadaşlara) açıkça anlatmak ve karşılıklı geri bildirim almaktır."}]}, {"key": "quiz:q_4c_branches", "kind": "quiz", "quiz_id": "q_4c_branches", "slide_id": 12, "day": 1, "day_label": "1. Gün", "title": "Kendi Branşımızda 4C! (Ortaokul Ders Örnekleri)", "badge": "ÇEVRİMİÇİ ETKİLEŞİMLİ TEST #4 · OKULUMUZUN BRANŞLARINDA 4C", "questions": [{"q": "İNGİLİZCE (7. Sınıf): Öğrenciler 3'erli gruplar hâlinde günlük rutinlerini anlatan özgün bir 'Radyo Röportajı' senaryosu yazıp kaydediyor. Burada en baskın hangi iki 4C becerisi çalışır?", "options": ["Yalnızca Ezber ve Dinleme", "Yaratıcılık ve İletişim (İş Birliği ile birlikte)", "Yalnızca Not Alma", "Yalnızca Test Çözme"], "answer": 1, "explanation": "Özgün senaryo yazımı Yaratıcılığı, sesli röportaj ve diyalog İletişimi, 3'erli görev paylaşımı ise İş Birliğini aynı anda çalıştırır!"}, {"q": "SOSYAL BİLGİLER (5. Sınıf): Öğrencilere sosyal medyada yayılan sahte bir haber örneği verilip 'Bu haberin doğru olup olmadığını 3 farklı kanıtla nasıl anlarsınız?' diye soruluyor:", "options": ["Eleştirel Düşünme", "Yalnızca Kopyalama", "Geleneksel Ezber", "Pasif Dinleme"], "answer": 0, "explanation": "Bilgiyi sorgulama, kaynak güvenilirliğini kontrol etme ve kanıt arama tam anlamıyla Eleştirel Düşünme'dir."}, {"q": "DİN KÜLTÜRÜ VE AHLÂK BİLGİSİ (6. Sınıf): Öğrenciler 'Komşuluk ve Yardımlaşma' konusunda okul içi bir iyilik kampanyası tasarlayıp sorumlulukları aralarında bölüşüyor:", "options": ["Tek Kişilik Ezber", "İş Birliği ve Yaratıcılık", "Yalnızca Tahtadan Yazma", "Sessiz Okuma"], "answer": 1, "explanation": "Ortak iyilik fikri geliştirme Yaratıcılık, görevleri paylaşarak birlikte yürütme ise İş Birliği becerisidir."}, {"q": "BEDEN EĞİTİMİ (7. Sınıf): Takım sporunda öğrenciler mola sırasında kendi savunma taktiklerini tartışıp her oyuncunun sahadaki görevini birlikte yeniden belirliyor:", "options": ["İş Birliği, İletişim ve Eleştirel Düşünme", "Yalnızca Bireysel Koşu", "Sadece Kural Ezberi", "Pasif İzleme"], "answer": 0, "explanation": "Beden Eğitimi dersi 4C'nin en doğal sahnesidir: Durumu analiz etme (Eleştirel Düşünme), rol paylaşımı (İş Birliği) ve saha içi iletişim (İletişim)!"}, {"q": "REHBERLİK & TÜRKÇE (6. Sınıf): Öğrenciler akran zorbalığına karşı 'Ben Dili' kullanarak kısa bir canlandırma hazırlayıp arkadaşlarına sunuyor ve empati üzerine konuşuyor:", "options": ["Yalnızca Yazılı Sınav", "İletişim, Yaratıcılık ve SDB (Sosyal-Duygusal Öğrenme Becerileri)", "Yalnızca Deftere Tanım Yazma", "Bireysel Test"], "answer": 1, "explanation": "Canlandırma tasarlamak Yaratıcılık, 'Ben Dili' ile ifade etmek İletişim ve empati kurmak SDB (Sosyal-Duygusal Öğrenme Becerileri) gelişimini güçlendirir!"}]}, {"key": "quiz:q_day1_mid", "kind": "quiz", "quiz_id": "q_day1_mid", "slide_id": 16, "day": 1, "day_label": "1. Gün", "title": "Neler Öğrendik? (1. Gün Canlı Bilgi Yarışması)", "badge": "ÇEVRİMİÇİ ETKİLEŞİMLİ TEST #5 · NELER ÖĞRENDİK?", "questions": [{"q": "Yenilikçi Sınıflarda Aktif Öğrenmenin üç ayaklı sehpa gibi birbirini tamamlayan 3 temel bileşeni hangileridir?", "options": ["Tahta – Sıra – Kitap", "Alan Tasarımı – Pedagoji (Öğretim Yöntemi) – Dijital Teknoloji", "Sınav – Ödev – Not", "Yönetici – Veli – Müfredat"], "answer": 1, "explanation": "Alan Tasarımı, Pedagoji ve Dijital Teknoloji eşit ağırlıkta planlandığında sınıf gerçek anlamda yenilikçi olur."}, {"q": "“Son model akıllı tahta ve renkli mobilyalarla dolu bir sınıfta öğretmen 40 dakika boyunca tek yönlü sunum okuyor.” Bu sınıf Yenilikçi Sınıf anlayışına uygun mudur?", "options": ["Evet, çünkü donanımı çok moderndir.", "Hayır! Sınıfı yenilikçi yapan içindeki eşyalardan çok, bu imkânların aktif öğrenme yöntemleriyle nasıl kullanıldığıdır.", "Evet, çünkü akıllı tahta açıktır.", "Yalnızca Fen dersinde uygundur."], "answer": 1, "explanation": "Donanım tek başına kaldıraçtır; pedagojik dönüşüm olmadan sınıf yenilikçi sayılmaz."}, {"q": "Aktif öğrenmede 'Sınıf = Sahne · Öğrenci = Başrol' benzetmesine göre TEKNOLOJİ hangi role karşılık gelir?", "options": ["Sınav Görevlisi", "Rol Arkadaşı (Yardımcı Araç)", "Seyirci", "Dersin Tek Amacı"], "answer": 1, "explanation": "Teknoloji amaç değil, öğrencinin öğrenmesini destekleyen ve somutlaştıran bir rol arkadaşıdır."}, {"q": "Aşağıdakilerden hangisi Aktif Öğrenmenin 8 Kritik Unsurundan biri DEĞİLDİR?", "options": ["Gerçek yaşamla bağlantı kurma", "Sürekli ve yapıcı geri bildirim", "Tüm öğrencilere tek tip hızda ezber yaptırma", "Farklı öğrenme stillerine uygun çeşitlilik"], "answer": 2, "explanation": "Aktif öğrenme tek tip ezber yerine çeşitlilik, eleştirel düşünme, iş birliği ve özgün deneyimleri esas alır."}, {"q": "Geleneksel 'paketlenmiş kutu' benzetmesindeki 4 temel ders tasarımı unsuru hangileridir?", "options": ["Konu/Kazanımlar · Öğrenciler · Zaman Dilimi · Fiziksel Mekân", "Masa · Sandalye · Priz · İnternet", "Defter · Kalem · Silgi · Tahta", "Bahçe · Koridor · Kantin · Zümre"], "answer": 0, "explanation": "Her dersin 4 temel yapı taşı Konu/Kazanımlar, Öğrenciler, Zaman Dilimi ve Fiziksel Mekân'dır."}]}, {"key": "quiz:q_roles", "kind": "quiz", "quiz_id": "q_roles", "slide_id": 18, "day": 1, "day_label": "1. Gün", "title": "Hangi Öğretmen Rolü? (5 Ortaokul Sınıf Diyaloğu)", "badge": "ÇEVRİMİÇİ ETKİLEŞİMLİ TEST #6 · HANGİ ÖĞRETMEN ROLÜ?", "questions": [{"q": "Öğretmen: “Arkadaşlar şimdi herkes ekranına baksın; 3 dakikalık kısa videoyu birlikte izleyip ardından şu 2 soruyu oylayacağız.” — Müdahale düzeyi yüksek bu rol hangisidir?", "options": ["Gözlemci Öğretmen", "Rehber Öğretmen", "Lider Öğretmen", "Pasif İzleyici"], "answer": 2, "explanation": "Lider Öğretmen: Dersin girişinde sürece yön verir, hedefleri açıklar ve tüm sınıfı motive eder."}, {"q": "Öğrenci (Matematik): “Hocam sorunun cevabını bulamadık, nerede hata yaptık?” · Öğretmen: “Kesirlerin paydalarını eşitlediğiniz 2. satıra bir kez daha birlikte bakalım mı?”", "options": ["Lider Öğretmen", "Rehber Öğretmen", "Gözlemci Öğretmen", "Denetleyici Öğretmen"], "answer": 1, "explanation": "Rehber Öğretmen: Hazır cevabı vermek yerine ipucu sorusuyla öğrencinin çözümü kendisinin bulmasını sağlar."}, {"q": "İngilizce dersinde öğrenciler kendi hızlarında kelime oyunu ve telaffuz pratiği yaparken öğretmen müdahale etmeden süreci izleyip kısa gelişim notları tutuyor:", "options": ["Gözlemci Öğretmen", "Lider Öğretmen", "Rehber Öğretmen", "Anlatıcı Öğretmen"], "answer": 0, "explanation": "Gözlemci Öğretmen: Müdahale düzeyi düşüktür; süreci nesnel analiz edip sonrasında yapıcı geri bildirim verir."}, {"q": "Aktif öğrenme etkinlikleri tasarlanırken özellikle hangi iki öğretmen rolünün ÖN PLANDA tutulması hedeflenir?", "options": ["Yalnızca Lider ve Puanlayıcı", "Rehber ve Gözlemci", "Yalnızca Anlatıcı ve Lider", "Sadece Pasif İzleyici"], "answer": 1, "explanation": "Öğrencinin kendi öğrenme sorumluluğunu alabilmesi için Rehber ve Gözlemci rolleri merkeze alınır."}, {"q": "Bir 40 veya 80 dakikalık derste öğretmen rolüyle ilgili en sağlıklı uygulama hangisidir?", "options": ["Dersin başından sonuna kadar yalnızca Lider rolünde kalmak", "Dersin aşamasına göre Lider, Rehber ve Gözlemci rolleri arasında bilinçli geçiş yapmak", "Hiç konuşmadan yalnızca masada oturmak", "Her grubun ürününü öğretmen olarak kendisi tamamlamak"], "answer": 1, "explanation": "Usta öğretmen, dersin başlangıcında Lider, uygulama sırasında Rehber, sunum ve bağımsız çalışmada Gözlemci şapkasını takar."}]}, {"key": "warmup:19", "kind": "warmup", "slide_id": 19, "day": 1, "day_label": "1. Gün", "title": "1. Gün Sonu: Bugün Cebime Koyduğum En Değerli Fikir", "badge": "CANLI AKTİVİTE #3 · 1. GÜN YANSITMA PANOSU", "prompt": "“Bugünkü 1. günden cebime koyduğum en değerli 1 fikir ...”"}, {"key": "quiz:q_techniques", "kind": "quiz", "quiz_id": "q_techniques", "slide_id": 24, "day": 2, "day_label": "2. Gün", "title": "Bu Ortaokul Dersinde Hangi Tekniği Seçersin?", "badge": "ÇEVRİMİÇİ ETKİLEŞİMLİ TEST #7 · SENARYODAN TEKNİĞE", "questions": [{"q": "SOSYAL BİLGİLER: 4 farklı coğrafi bölgenin iklimini 25 dakikada tüm sınıfa kavratmak istiyorsunuz. Her öğrenci 1 bölgede uzmanlaşıp sonra kendi ana grubuna öğretsin istiyorsunuz:", "options": ["Sıcak Sandalye", "Yapboz (Ayrılıp Birleşme)", "Kartopu Tartışması", "Akvaryum"], "answer": 1, "explanation": "Yapboz: 1. turda uzman grubunda derinleşme, 2. turda ana grubuna öğretmenlik yapma tekniğidir."}, {"q": "DİN KÜLTÜRÜ VE AHLÂK BİLGİSİ: Duvarlara 4 temel değer (Adalet, Merhamet, Dürüstlük, Sorumluluk) afişi astınız; gruplar 5 dk yazıp sıradaki afişe dönüyor:", "options": ["Atlı Karınca Beyin Fırtınası", "İç İçe Çemberler", "Akvaryum", "Düşün–Eşleş–Paylaş"], "answer": 0, "explanation": "Atlı Karınca Beyin Fırtınası grupların duvar afişleri arasında dönerek önceki fikirlerin üzerine yenilerini eklemesini sağlar."}, {"q": "REHBERLİK: Her masada büyük kâğıt ('masa örtüsü') ve sabit kalan 1 moderatör (ev sahibi) var. 10 dk sonra konuklar yeni masalara geçip moderatörden önceki fikirleri dinliyor:", "options": ["Galeri Yürüyüşü", "Dünya Kafe", "Araştır Karıştır", "Kartopu Tartışması"], "answer": 1, "explanation": "Sabit moderatör + masa örtüsü kâğıdı + dönen konuklar = Dünya Kafe!"}, {"q": "TÜRKÇE: İç çemberde 5 öğrenci 'Kitap mı daha etkilidir film mi?' konusunu tartışırken dış çemberdekiler konuşmadan konuşmacıları gözlemleyip not alıyor:", "options": ["İç İçe Çemberler", "Sıcak Sandalye", "Akvaryum", "Yazarak Anlat"], "answer": 2, "explanation": "Akvaryum tekniğinde iç çember tartışır, dış çember sessizce gözlemler; sonra roller değişir."}, {"q": "İNGİLİZCE: Tüm öğrencilerin 6 dakika içinde 4 farklı arkadaşla yüz yüze gelip 1'er dakika İngilizce tanışma diyaloğu yapmasını istiyorsunuz:", "options": ["İç İçe Çemberler (Halkalar)", "Atlı Karınca", "Yapboz", "Yazarak Anlat"], "answer": 0, "explanation": "İç İçe Çemberler'de dış halka her alkışta 1 adım kayar ve öğrenciler saniyeler içinde yeni bir partnerle konuşur!"}, {"q": "MATEMATİK / FEN: Sıraları hiç oynatmadan 5 dakikada tüm öğrencilerin bir soruyu önce sessizce düşünüp sonra sıra arkadaşıyla karşılaştırıp sınıfla paylaşmasını istiyorsunuz:", "options": ["Dünya Kafe", "Düşün – Eşleş – Paylaş", "Galeri Yürüyüşü", "Akvaryum"], "answer": 1, "explanation": "Düşün–Eşleş–Paylaş sıfır hazırlık ve sıfır sıra değişikliğiyle tam katılım sağlar."}]}, {"key": "cls:q_tech_cls", "kind": "classifier", "quiz_id": "q_tech_cls", "slide_id": 25, "day": 2, "day_label": "2. Gün", "title": "Sık Karıştırılan Teknikleri Ayırt Edelim!", "badge": "ÇEVRİMİÇİ ETKİLEŞİMLİ TEST #8 · 6 MADDELİ SINIFLANDIRMA", "categories": ["Çember / Tartışma Odaklı", "İstasyon / Rotasyon Odaklı"], "items": [{"text": "1. Dış çemberdeki öğrenciler içteki bir konuşmacıyı sessizce gözlemler (Akvaryum).", "answer": 0, "explain": "Akvaryum sözlü tartışma ve gözlem odaklı bir çember tekniğidir."}, {"text": "2. Gruplar hazırladıkları posterleri duvarlara asıp sergi gezer gibi dolaşarak not bırakır (Galeri Yürüyüşü).", "answer": 1, "explain": "Galeri Yürüyüşü bitmiş ürünlerin istasyonlar hâlinde gezildiği rotasyon tekniğidir."}, {"text": "3. Dış çember her soruda bir adım kayarak yeni bir eşle 1 dakika yüz yüze konuşur (İç İçe Çemberler).", "answer": 0, "explain": "İç İçe Çemberler karşılıklı hızlı sözlü etkileşim tekniğidir."}, {"text": "4. Her masada sabit kalan moderatör, yeni gelen konuklara kâğıttaki fikirleri özetler (Dünya Kafe).", "answer": 1, "explain": "Dünya Kafe masalar arası rotasyonla yazılı/çizili fikirlerin zenginleştiği istasyon tekniğidir."}, {"text": "5. Tartışmalı bir cümle okunur, öğrenciler katılıp katılmadıklarına göre saf tutup savunur (Sıcak Sandalye).", "answer": 0, "explain": "Sıcak Sandalye sözlü konum alma ve münazara temelli tartışma tekniğidir."}, {"text": "6. Gruplar 5 dk arayla duvarlardaki soru kâğıtlarını sırayla dolaşıp fikir ekler (Atlı Karınca).", "answer": 1, "explain": "Atlı Karınca duvar istasyonları arasında dönülen hareketli beyin fırtınasıdır."}]}, {"key": "quiz:q_pedagogy", "kind": "quiz", "quiz_id": "q_pedagogy", "slide_id": 29, "day": 2, "day_label": "2. Gün", "title": "Pedagoji Eşleştirme Yarışması", "badge": "ÇEVRİMİÇİ ETKİLEŞİMLİ TEST #9 · 6 ORTAOKUL DERS VAKASI", "questions": [{"q": "FEN BİLİMLERİ (7. Sınıf): Öğrenciler 'Işık rengi bitkinin büyümesini etkiler mi?' sorusu için ön tahmin (hipotez) kuruyor, veri topluyor ve kanıta dayalı sonuca ulaşıyor:", "options": ["Oyun Temelli Öğrenme", "Sorgulamaya Dayalı Öğrenme", "Ters Yüz Öğrenme", "Tasarıma Dayalı Öğrenme"], "answer": 1, "explanation": "Soru sorma, tahmin kurma, deney/veri toplama ve kanıtla sonuca ulaşma = Sorgulamaya Dayalı Öğrenme."}, {"q": "REHBERLİK & SOSYAL BİLGİLER: Öğrenciler okulda engelli arkadaşlarının yaşadığı zorlukları dinleyip (empati) çözümü için maket/taslak geliştirip test ediyor:", "options": ["Tasarıma Dayalı Öğrenme", "Ters Yüz Öğrenme", "Oyun Temelli Öğrenme", "Düz Anlatım"], "answer": 0, "explanation": "Empati → İhtiyacı Tanımla → Fikir → Prototip → Dene & Geliştir = Tasarıma Dayalı Öğrenme!"}, {"q": "MATEMATİK (6. Sınıf): Öğretmen, 'Oran' konusunun temel tanımlarını içeren 5 dakikalık EBA (Eğitim Bilişim Ağı) videosunu dersten önce paylaşır; sınıftaki 40 dakikanın tamamında problem çözülür:", "options": ["PTÖ (Proje Tabanlı Öğrenme)", "Sorgulamaya Dayalı Öğrenme", "Ters Yüz (Flipped) Öğrenme", "Oyun Temelli Öğrenme"], "answer": 2, "explanation": "Ön kavramsal hazırlığı ders dışına, derin uygulamayı sınıf içine almak Ters Yüz Öğrenme'dir."}, {"q": "FEN + MATEMATİK + TÜRKÇE (3 Haftalık Ortak Çalışma): Öğrenciler okulun su tüketimini ölçüyor, afiş/broşür hazırlayıp velilere 'Su Koruyucuları Sergisi' açıyor:", "options": ["PTÖ (Proje Tabanlı Öğrenme)", "Ters Yüz Öğrenme", "Oyun Temelli Öğrenme", "Bireysel Alıştırma"], "answer": 0, "explanation": "Uzun soluklu, birden fazla branşın birleştiği ve sonunda sergilenebilir nihai ürünle biten çalışma PTÖ (Proje Tabanlı Öğrenme)'dir."}, {"q": "İNGİLİZCE (7. Sınıf): Öğrenciler sınıf içi 'Günlük Rutinler Çarkı (Daily Routines Spinner)' oyunuyla takım hâlinde cümle kurarak hedef kelimeleri eğlenceli biçimde pekiştiriyor:", "options": ["PDÖ (Probleme Dayalı Öğrenme)", "Oyun Temelli Öğrenme", "Sorgulamaya Dayalı Öğrenme", "Ters Yüz Öğrenme"], "answer": 1, "explanation": "Doğrudan eğitsel bir oyun mekaniği üzerinden kazanıma ulaşmak Oyun Temelli Öğrenme'dir."}, {"q": "SOSYAL BİLGİLER & DİN KÜLTÜRÜ (6. Sınıf): Öğrencilere 'Okulumuzda israfı azaltmak için sıfır bütçeyle ne yapılabilir?' açık uçlu sorunu verilir; 1 derste araştırıp çözüm stratejisi üretirler:", "options": ["PDÖ (Probleme Dayalı Öğrenme)", "Ters Yüz Öğrenme", "Oyunlaştırma", "Ezberci Öğrenme"], "answer": 0, "explanation": "Kısa süreli, gerçek yaşamdan açık uçlu bir problem durumuna çözüm stratejisi geliştirme = PDÖ (Probleme Dayalı Öğrenme)."}]}, {"key": "cls:q_trad_active", "kind": "classifier", "quiz_id": "q_trad_active", "slide_id": 30, "day": 2, "day_label": "2. Gün", "title": "Geleneksel Yaklaşım mı, Aktif Öğrenme mi?", "badge": "ÇEVRİMİÇİ ETKİLEŞİMLİ TEST #10 · HIZLI AYIRT ETME", "categories": ["Geleneksel Yaklaşım", "Aktif Öğrenme Yaklaşımı"], "items": [{"text": "1. Öğretmen 35 dakika tahtaya kuralları yazar, öğrenciler sessizce defterlerine geçirir.", "answer": 0, "explain": "Geleneksel: Öğrenci pasif kopyalayıcı konumundadır."}, {"text": "2. Öğrenciler 4'erli takımlarda görev paylaşarak 'Okul İsrafını Önleme' afişi tasarlayıp arkadaşlarına sunar.", "answer": 1, "explain": "Aktif Öğrenme: İş birliği, yaratıcılık ve iletişim bir arada çalışır."}, {"text": "3. Beden Eğitimi dersinde öğrenciler takım taktiğini birlikte tartışıp her oyuncunun görevini kendi belirler.", "answer": 1, "explain": "Aktif Öğrenme: Öğrenciler karar alma ve problem çözme sürecinin başrolündedir."}, {"text": "4. Öğrenciler akıllı tahtaya yansıtılan 20 sayfalık metni hiçbir tartışma yapmadan sırayla sesli okur.", "answer": 0, "explain": "Geleneksel: Akıllı tahta açık olsa bile pedagoji değişmediği için aktif öğrenme gerçekleşmez!"}, {"text": "5. Türkçe dersinde öğrenciler bir hikâyenin sonunu kendi hayal güçleriyle yeniden yazıp akranlarından yapıcı dönüt alır.", "answer": 1, "explain": "Aktif Öğrenme: Özgün üretim ve akran geri bildirimi içerir."}]}, {"key": "quiz:q_strategy", "kind": "quiz", "quiz_id": "q_strategy", "slide_id": 34, "day": 2, "day_label": "2. Gün", "title": "Yenilikçi Sınıf Yapısı ve Okul Kullanımı Testi", "badge": "ÇEVRİMİÇİ ETKİLEŞİMLİ TEST #11 · PROJE & OKUL KULLANIMI", "questions": [{"q": "Tip-3 Yenilikçi Sınıflar hangi kademelerde ve hangi branşların kullanımına yönelik tasarlanmıştır?", "options": ["Yalnızca ilkokul 1. sınıflar için", "Ortaokul ve lise kademelerinde, TÜM branş öğretmenlerinin aktif kullanımı için", "Yalnızca Bilişim Teknolojileri dersi için", "Yalnızca robotik yarışma kulübü için"], "answer": 1, "explanation": "Tip-3 Yenilikçi Sınıflar ortaokul ve lisedeki tüm branşların (İngilizce, Türkçe, Fen, Matematik, Sosyal, Din Kültürü, Rehberlik, Beden Eğitimi vb.) ortak öğrenme alanıdır."}, {"q": "Tip-3 Yenilikçi Sınıf kurulumunda aranan sınıf büyüklüğü ölçütü en az kaç metrekaredir?", "options": ["20 m²", "35 m²", "56 m²'den büyük", "150 m²"], "answer": 2, "explanation": "6 esnek öğrenme alanı ve hareketli mobilyaların rahatça yerleşmesi için 56 m²'den büyük sınıf ölçütü esas alınır."}, {"q": "Eğitim haberlerinde geçen 'YBO' ve 'MGT' kısaltmalarının doğru açılımları hangisidir?", "options": ["Yeni Bina Okulu · Merkezî Geri Toplama", "Yatılı Bölge Ortaokulu (YBO) · Mesleki Gelişim Topluluğu (MGT)", "Yabancı Bilgisayar Ortamı · Mobil Güvenlik Testi", "Yazılım Bilgi Odası · Matematik Grup Tekniği"], "answer": 1, "explanation": "YBO = Yatılı Bölge Ortaokulu · MGT = ÖBA (Öğretmen Bilişim Ağı) üzerinden yürütülen Mesleki Gelişim Topluluğu."}, {"q": "Bir okulda Yenilikçi Sınıfın düzenli ve adil kullanım planı ne zaman ve nasıl oluşturulmalıdır?", "options": ["Sadece yıl sonunda tek kişi tarafından", "Okul yönetimi tarafından dönem başı zümre ve öğretmenler kurulu toplantılarında tüm branşları kapsayacak biçimde", "Hiç plan yapmadan rastgele", "Yalnızca tek bir zümreye ayrılarak"], "answer": 1, "explanation": "Dönem başı zümre ve öğretmenler kurulunda yapılan şeffaf haftalık planlama sürdürülebilirliğin temelidir."}, {"q": "Okulunda henüz Tip-3 Yenilikçi Sınıf kurulumu yapılmamış bir öğretmen bu eğitimde öğrendiklerini uygulayabilir mi?", "options": ["Hayır, kurulum bitene kadar beklemelidir.", "Evet! 12 aktif öğrenme tekniği, 4C, Ters Yüz Öğrenme, yenilikcisinif.eba.gov.tr etkinlikleri ve biçimlendirici ölçme mevcut sınıfta hemen uygulanabilir!", "Yalnızca bahçede uygulayabilir.", "Sadece dönem sonunda uygulayabilir."], "answer": 1, "explanation": "Yenilikçi Sınıf her şeyden önce bir öğretim kültürüdür; mevcut sınıflarımızda da ilk günden itibaren uygulanabilir!"}]}, {"key": "quiz:q12_zones", "kind": "quiz", "quiz_id": "q12_zones", "slide_id": 40, "day": 3, "day_label": "3. Gün", "title": "Hangi Etkinlik Hangi Öğrenme Alanına Aittir?", "badge": "ÇEVRİMİÇİ ETKİLEŞİMLİ TEST #12 · ALAN EŞLEŞTİRME", "questions": [{"q": "6. sınıf Türkçe dersinde bir öğrenci kulaklığını takıp puf köşesinde metni kendi hızında dinliyor ve kendi okuma hedefini değerlendiriyor. Bu hangi öğrenme alanıdır?", "options": ["Sunum Alanı", "Geliştirme Alanı", "Üretim Alanı", "Etkileşim Alanı"], "answer": 1, "explanation": "Geliştirme alanı; öğrencinin bireysel hızında çalıştığı, kendi öğrenmesini planladığı ve öz değerlendirme yaptığı sakin alandır."}, {"q": "7. sınıf Fen Bilimleri'nde öğrenciler iki farklı kaynaktan su kirliliği verilerini karşılaştırıp neden-sonuç analizi yapıyor. Bu hangi alandır?", "options": ["Araştırma Alanı", "Sunum Alanı", "Geliştirme Alanı", "Etkileşim Alanı"], "answer": 0, "explanation": "Araştırma alanı; merak etme, soru sorma, gözlem yapma, veri toplama ve kaynakları analiz etme sürecidir."}, {"q": "8. sınıf Din Kültürü ve Ahlâk Bilgisi dersinde gruplar 'Paylaşma ve Yardımlaşma' temalı özgün bir kısa video ve afiş tasarlıyor. Bu hangi alandır?", "options": ["Geliştirme Alanı", "Araştırma Alanı", "Üretim Alanı", "Etkileşim Alanı"], "answer": 2, "explanation": "Öğrenilen bilgiyi video, afiş, ses kaydı, maket veya kod gibi somut ve özgün bir ürüne dönüştürmek Üretim alanının kalbidir."}, {"q": "5. sınıf İngilizce dersinde gruplar hazırladıkları 'My Dream Town (Hayalimdeki Şehir)' maketlerini sınıf önünde anlatıp arkadaşlarından '2 Yıldız 1 Dilek' dönütü alıyor. Bu hangi alandır?", "options": ["Geliştirme Alanı", "Sunum Alanı", "Araştırma Alanı", "Üretim Alanı"], "answer": 1, "explanation": "Üretilen çalışmaları hedef kitleyle paylaşmak ve yapıcı akran geri bildirimi almak Sunum alanının temel amacıdır."}, {"q": "6 öğrenme alanı ile ilgili aşağıdaki ifadelerden hangisi KESİNLİKLE DOĞRUDUR?", "options": ["Sınıfın ortasına 6 adet sabit beton duvar örülmesi şarttır.", "Her 40 dakikalık derste 6 alanın tamamı mutlaka sırayla kullanılmalıdır.", "Duvarla ayrılmış odalar değil; dersin amacına göre esnek biçimde kurulan 6 öğrenme sürecidir.", "Yalnızca Fen ve Bilişim derslerinde kullanılabilir."], "answer": 2, "explanation": "6 öğrenme alanı sabit odalar değil; hareketli mobilya ve esnek pedagojiyle dersin ihtiyacına göre şekillenen 6 öğrenme sürecidir."}]}, {"key": "quiz:q13_safety", "kind": "quiz", "quiz_id": "q13_safety", "slide_id": 44, "day": 3, "day_label": "3. Gün", "title": "Güvenlik & Garanti Kurallarında Hangi Davranış Doğru?", "badge": "ÇEVRİMİÇİ ETKİLEŞİMLİ TEST #13 · KIRMIZI BAYRAK AVI", "questions": [{"q": "Yenilikçi Sınıftaki garanti kapsamındaki 3B (Üç Boyutlu) yazıcı arızalandığında okul yönetimi ilk olarak ne yapmalıdır?", "options": ["Tornavida ile yazıcının içini açıp tamir etmeye çalışmalıdır.", "Dışarıdan herhangi bir bilgisayar tamircisine götürmelidir.", "Yetkisiz müdahale etmeden fatihpys.eba.gov.tr (FATİH Proje Yönetim Sistemi) üzerinden seri numarasıyla arıza kaydı açmalıdır.", "Cihazı depoya kaldırıp bir daha hiç kullanmamalıdır."], "answer": 2, "explanation": "Garanti kapsamındaki donanımlara yetkisiz müdahale edilmez; FATİH PYS üzerinden resmî servis kaydı açılır."}, {"q": "Sınıftaki yüksek hızlı 3B yazıcıda öğrencilerin sağlığı ve cihaz uyumu açısından tercih edilen bitkisel kökenli malzeme hangisidir?", "options": ["HyperPLA (Yüksek Hızlı Polilaktik Asit)", "Endüstriyel boya tineri", "Sıradan ambalaj ipi", "Yüksek koku yayan endüstriyel sanayi plastiği"], "answer": 0, "explanation": "HyperPLA (Yüksek Hızlı Polilaktik Asit), bitkisel kökenli, kokusuz ve okul ortamı için en güvenli hızlı baskı filamentidir."}, {"q": "3B yazıcıda baskı henüz devam ederken bir 6. sınıf öğrencisi modelin pürüzsüzlüğüne dokunmak istiyor. Öğretmen ne yapmalıdır?", "options": ["Sadece 1 saniye dokunmasına izin vermelidir.", "Yazıcı ucu ~200 °C sıcaklığa ulaştığı için kesinlikle izin vermemeli; baskı bitip soğuyana kadar kapağın açılmayacağını öğretmelidir.", "Kapağı açıp eliyle durdurmalıdır.", "Su dökerek soğutmalıdır."], "answer": 1, "explanation": "Yazıcı ucu ve tablası yanık riski taşır; baskı bitip güvenli sıcaklığa düşmeden temas edilmez."}, {"q": "Kullanılmayan 3B yazıcı filament makaraları nasıl saklanmalıdır?", "options": ["Açık pencere kenarında güneşte", "Nemli bodrum katında açıkta", "Kuru, serin ortamda ve ağzı kapalı koruyucu poşetinde", "Kalorifer peteğinin tam üstünde"], "answer": 2, "explanation": "Filament nem çektiğinde kırılganlaşır ve baskı kalitesi bozulur; kapalı ve kuru ortamda saklanmalıdır."}, {"q": "“Cihazlar zarar görmesin diye Yenilikçi Sınıfı kilitli tutalım, sadece müfettiş gelince açalım” yaklaşımı neden yanlıştır?", "options": ["Çünkü cihazlar yalnızca süs içindir.", "Çünkü eğitim teknolojileri kilitli kalmak için değil, kurallı ve sorumlu biçimde her hafta öğrencilerin aktif öğrenmesi için kurulmuştur.", "Çünkü kilitler çabuk bozulur.", "Çünkü sadece 8. sınıflar girebilir."], "answer": 1, "explanation": "Net güvenlik kuralları ve teslim rutini konulduğunda sınıflar hem güvenle korunur hem de her gün yaşayan öğrenme alanlarına dönüşür!"}]}, {"key": "quiz:q14_portal", "kind": "quiz", "quiz_id": "q14_portal", "slide_id": 49, "day": 3, "day_label": "3. Gün", "title": "yenilikcisinif.eba.gov.tr Portalı Ne Kadar Tanıdık?", "badge": "ÇEVRİMİÇİ ETKİLEŞİMLİ TEST #14 · PORTAL KEŞFİ", "questions": [{"q": "yenilikcisinif.eba.gov.tr portalındaki Aktif Öğrenme Etkinlikleri Havuzunda bir ortaokul öğretmeni kendi dersine uygun etkinliği nasıl bulabilir?", "options": ["Yalnızca rastgele tüm sayfaları tek tek açarak", "Kademe, sınıf (5–8), ders, ünite, ay ve materyal türü filtrelerini kullanarak", "Sadece lise derslerini inceleyerek", "Ücretli abonelik satın alarak"], "answer": 1, "explanation": "Portalın gelişmiş filtreleri sayesinde 5–8. sınıf düzeyinde ders, ünite ve aya göre saniyeler içinde hazır etkinliğe ulaşılabilir."}, {"q": "Portal etkinliğindeki hazır bir Microsoft Forms anketini kendi sınıfınızda kullanıp öğrenci yanıtlarını görmek için ne yapmalısınız?", "options": ["Linki hiç değiştirmeden göndermelisiniz.", "Mevcut Gmail adresinizle bile ücretsiz Microsoft hesabı açıp sağ üstteki 'Çoğalt' düğmesiyle kendi kopyanızı oluşturmalısınız.", "Formu tamamen yeniden kâğıda yazmalısınız.", "Sadece ücretli okul lisansı beklemelisiniz."], "answer": 1, "explanation": "'Çoğalt' özelliği sayesinde hazır form saniyeler içinde sizin hesabınıza kopyalanır ve öğrencilerinizin yanıtları doğrudan size düşer."}, {"q": "Ücretsiz Padlet hesabında 3 aktif pano sınırı dolduğunda yeni bir sınıf panosu açmanın en akıllı yolu nedir?", "options": ["Eski panoyu PDF (Taşınabilir Belge Biçimi) olarak kaydedip 'Arşivle' yapmak", "Bir daha hiç dijital pano kullanmamak", "Her ders yeni bir e-posta adresi açmak", "Ücretli abonelik almak zorunda kalmak"], "answer": 0, "explanation": "Eski panoyu PDF olarak saklayıp arşivlediğinizde aktif pano kontenjanınız yeniden açılır."}, {"q": "Türkiye'nin farklı illerindeki öğretmenlerin Yenilikçi Sınıflarda yaptığı gerçek çalışmaları görmek için portalda hangi bölüme bakmalıyız?", "options": ["Sadece çıkış düğmesine", "İyi Uygulamalar Haritasına", "Arıza kayıt formuna", "Şifre değiştirme ekranına"], "answer": 1, "explanation": "İyi Uygulamalar Haritası, 81 ilden gerçek sınıf uygulamalarını ve fotoğraf/deneyim paylaşımlarını sunar."}, {"q": "Portalın bağlı olduğu resmî genel müdürlük olan 'YEĞİTEK' kısaltmasının açılımı hangisidir?", "options": ["Yabancı Eğitim ve Gelişim Teknolojileri", "Yenilik ve Eğitim Teknolojileri Genel Müdürlüğü", "Yeni Gençlik İletişim Teknoloji Kurumu", "Yerel Eğitim Girişim Teknik Ekibi"], "answer": 1, "explanation": "YEĞİTEK = Millî Eğitim Bakanlığı Yenilik ve Eğitim Teknolojileri Genel Müdürlüğü."}]}, {"key": "quiz:q15_samr", "kind": "quiz", "quiz_id": "q15_samr", "slide_id": 51, "day": 3, "day_label": "3. Gün", "title": "Ortaokul Derslerinde SAMR Basamağını Tahmin Et!", "badge": "ÇEVRİMİÇİ ETKİLEŞİMLİ TEST #15 · HANGİ SAMR BASAMAĞI?", "questions": [{"q": "Türkçe dersinde öğrenciler, normalde kâğıda yazacakları öyküyü hiçbir ek özellik kullanmadan aynen bilgisayar ekranına yazıp çıktı alıyor. Bu hangi SAMR basamağıdır?", "options": ["S — Yerine Koyma (Substitution)", "A — Zenginleştirme (Augmentation)", "M — Değiştirme (Modification)", "R — Yeniden Tanımlama (Redefinition)"], "answer": 0, "explanation": "Görev ve öğrenme biçimi değişmeden yalnızca kâğıdın yerini ekran almıştır: Yerine Koyma (S)."}, {"q": "İngilizce dersinde öğrenciler dijital kelime testini çözerken her sorunun hemen ardından doğru telaffuzu sesli dinliyor ve anında geri bildirim alıyor. Bu hangi basamaktır?", "options": ["S — Yerine Koyma", "A — Zenginleştirme (Augmentation)", "M — Değiştirme", "R — Yeniden Tanımlama"], "answer": 1, "explanation": "Test çözme görevi aynıdır ancak sesli telaffuz ve anlık geri bildirimle işlevsel olarak zenginleşmiştir: Zenginleştirme (A)."}, {"q": "Sosyal Bilgiler dersinde 4 öğrenci ortak bir dijital çalışma sayfasında eş zamanlı olarak Anadolu medeniyetlerini yazıyor, birbirinin paragrafına yorum bırakıp birlikte düzenliyor. Bu hangi basamaktır?", "options": ["S — Yerine Koyma", "A — Zenginleştirme", "M — Değiştirme (Modification)", "R — Yeniden Tanımlama"], "answer": 2, "explanation": "Eş zamanlı ortak yazım ve akran yorumlarıyla görev anlamlı biçimde yeniden tasarlanmıştır: Değiştirme (M)."}, {"q": "Fen Bilimleri ve Din Kültürü ortak projesinde öğrenciler 'Su İsrafına Dur De' belgesel videoları çekip farklı bir ildeki kardeş ortaokulla canlı çevrim içi bağlantı yaparak ortak eylem planı oluşturuyor. Bu hangi basamaktır?", "options": ["S — Yerine Koyma", "A — Zenginleştirme", "M — Değiştirme", "R — Yeniden Tanımlama (Redefinition)"], "answer": 3, "explanation": "Teknoloji olmadan mümkün olmayan, okul duvarlarını aşan yepyeni bir ortak öğrenme deneyimi doğmuştur: Yeniden Tanımlama (R)."}, {"q": "TPACK (Teknolojik Pedagojik Alan Bilgisi) yaklaşımına göre derste teknoloji seçerken İLK sorulması gereken soru hangisidir?", "options": ["En pahalı ve en karmaşık uygulama hangisi?", "Bu dersin kazanımını ve seçtiğim öğretim yöntemini en anlamlı biçimde hangi basit araç destekler?", "Diğer okullar hangi uygulamayı indirmiş?", "En çok renkli animasyon hangi sitede var?"], "answer": 1, "explanation": "TPACK'te önce kazanım (Alan) ve yöntem (Pedagoji) belirlenir; teknoloji bu ikisine hizmet edecek en uygun araç olarak seçilir!"}]}, {"key": "warmup:52", "kind": "warmup", "slide_id": 52, "day": 3, "day_label": "3. Gün", "title": "3. Günün Özeti: Sınıfımda Hemen Deneyeceğim İlk Fikir!", "badge": "CANLI YANSITMA DUVARI #4 · 3. GÜN KAPANIŞI", "prompt": "Bugün öğrendiklerinizden kendi dersinizde veya okulumuzda hemen denemek istediğiniz 1 fikir / alan / portal özelliği nedir?"}, {"key": "quiz:q16_web2", "kind": "quiz", "quiz_id": "q16_web2", "slide_id": 56, "day": 4, "day_label": "4. Gün", "title": "Hangi Ücretsiz & Açık Kaynak Aracı Seçersiniz?", "badge": "ÇEVRİMİÇİ ETKİLEŞİMLİ TEST #16 · DOĞRU ARACI SEÇ", "questions": [{"q": "İngilizce ve Türkçe derslerinde öğrencilerinizin 2 dakikalık sesli hikâye ve diyalog (podcast) kaydetmesi için en uygun ücretsiz açık kaynak araç hangisidir?", "options": ["Audacity", "Stellarium", "GeoGebra", "OpenStreetMap"], "answer": 0, "explanation": "Audacity, ücretsiz ve açık kaynak kodlu en yaygın ses kayıt ve düzenleme aracıdır."}, {"q": "Rehberlik öğretmenimiz öğrencilerin e-posta veya üyelik bilgisi vermeden, KVKK (Kişisel Verilerin Korunması Kanunu) dostu biçimde ortak fikir ve anonim anket paylaşmasını istiyor. Hangisini seçmelidir?", "options": ["Kredi kartı isteyen ücretli bir siteyi", "CryptPad / Etherpad (Açık kaynak, gizlilik odaklı ortak çalışma aracı)", "Öğrencilerden T.C. kimlik numarası isteyen bir formu", "Yalnızca 3B (Üç Boyutlu) tasarım yazılımını"], "answer": 1, "explanation": "CryptPad ve Etherpad, açık kaynaklı, reklamsız ve üyeliksiz çalışan KVKK dostu ortak çalışma araçlarıdır."}, {"q": "Fen Bilimleri ve İlköğretim Matematik öğretmenlerimiz soyut kavramları (elektrik devresi, kesirler, açılar) canlı simülasyonlarla göstermek istiyor. En uygun ücretsiz çift hangisidir?", "options": ["PhET Simülasyonları & GeoGebra", "Audacity & OBS Studio", "GIMP & Inkscape", "Shotcut & Kdenlive"], "answer": 0, "explanation": "PhET (Fen & Matematik simülasyonları) ve GeoGebra (geometri ve grafik) tamamen ücretsiz ve Türkçe desteklidir."}, {"q": "Öğretmenimiz etkileşimli video, sürükle-bırak kartları ve zaman çizelgesi hazırlayıp internetsiz sınıfta bile akıllı tahtada oynatmak istiyor. Hangi açık kaynak aracı kullanabilir?", "options": ["H5P (Lumi uygulamasıyla çevrim dışı kullanım dâhil)", "Yalnızca kâğıt fotokopi", "Stellarium", "Audacity"], "answer": 0, "explanation": "H5P açık kaynak etkileşimli içerik aracıdır ve Lumi uygulamasıyla internetsiz ortamda bile çalıştırılabilir!"}, {"q": "Beden Eğitimi öğretmenimiz öğrencilere doğru ısınma hareketlerini gösteren 4 dakikalık filigransız bir video hazırlayıp kurgulamak istiyor. Hangi açık kaynak araç çifti uygundur?", "options": ["OBS Studio (kayıt) & Shotcut / Kdenlive (kurgu)", "GeoGebra & Stellarium", "Excalidraw & OpenStreetMap", "Yalnızca hesap makinesi"], "answer": 0, "explanation": "OBS Studio ekran/kamera kaydı, Shotcut ve Kdenlive ise ücretsiz ve filigransız açık kaynak video kurgu araçlarıdır."}]}, {"key": "quiz:q17_ai_ethics", "kind": "quiz", "quiz_id": "q17_ai_ethics", "slide_id": 59, "day": 4, "day_label": "4. Gün", "title": "Dijital Etik, KVKK, Açık Lisans (CC) & Erişilebilirlik (WCAG)", "badge": "ÇEVRİMİÇİ ETKİLEŞİMLİ TEST #17 · ETİK, KVKK, CC & WCAG", "questions": [{"q": "Bir öğretmen, sınıfındaki öğrencilerin ad-soyad listesini, rehberlik notlarını ve yüz fotoğraflarını yapay zekâ sohbetine yükleyip analiz istiyor. Bu durum hangi yasal ilkeyi ihlal eder?", "options": ["Hiçbir ilkeyi ihlal etmez.", "KVKK (Kişisel Verilerin Korunması Kanunu) ve öğrenci mahremiyeti ilkelerini ciddi biçimde ihlal eder!", "Sadece dosya boyutunu büyütür.", "Yalnızca 3B (Üç Boyutlu) yazıcı kuralını bozar."], "answer": 1, "explanation": "Öğrencilerin kişisel verileri (ad-soyad, fotoğraf, not, rehberlik bilgisi) yapay zekâ veya haricî sitelere ASLA yüklenmez (KVKK)!"}, {"q": "Ders sunumunda ücretsiz ve telif hakkı sorunu olmadan görsel kullanmak isteyen bir öğretmen hangi açık lisans türüne bakmalıdır?", "options": ["CC (Creative Commons — Açık Paylaşım Lisansı, ör. CC BY / CC0)", "Tüm Hakları Saklıdır (İzinsiz Kopyalanamaz)", "Ticari Filigranlı Stok Görseller", "Başka bir öğretmenin izinsiz özel fotoğrafları"], "answer": 0, "explanation": "CC (Creative Commons) lisanslı eserler, lisans şartına (genellikle kaynak gösterme — BY) uyularak eğitimde yasal ve ücretsiz kullanılabilir."}, {"q": "Dijital çalışma kâğıdı veya sunum hazırlarken WCAG (Web İçeriği Erişilebilirlik Yönergeleri) 2.1 standartlarına uymak neyi sağlar?", "options": ["Yazıların çok küçük ve okunaksız olmasını", "Görme güçlüğü, renk körlüğü veya işitme engeli olan öğrenciler dâhil HER öğrencinin materyale eşit erişmesini (yüksek kontrast, büyük punto, alt yazı, alternatif metin)", "Sadece süslü animasyon eklenmesini", "Dosyanın şifrelenmesini"], "answer": 1, "explanation": "WCAG 2.1 erişilebilirlik ilkeleri (yüksek renk kontrastı, okunaklı yazı tipi, görsellere açıklayıcı metin, videolara alt yazı) kapsayıcı eğitimin gereğidir."}, {"q": "Yapay zekâdan Sosyal Bilgiler veya Din Kültürü dersi için tarihî bir olay ya da dinî kaynak bilgisi aldığınızda yapmanız gereken EN ÖNEMLİ adım nedir?", "options": ["Hiç okumadan doğrudan öğrencilere dağıtmak", "Yapay zekânın 'halüsinasyon' (yanlış bilgi uydurma) riskine karşı bilgiyi MEB (Millî Eğitim Bakanlığı) ders kitabından ve güvenilir resmî kaynaklardan doğrulamak", "Sadece süslü yazı tipiyle büyütmek", "İngilizceye çevirmek"], "answer": 1, "explanation": "YZ çok akıcı ama yanlış kaynak veya bilgi üretebilir; akademik ve dinî doğruluk kontrolü her zaman öğretmenin sorumluluğudur."}, {"q": "Etkili bir YZ (Yapay Zekâ) istemi (prompt) yazmak için kullandığımız R + B + G + B formülü neleri içerir?", "options": ["Renk + Boyut + Gölge + Başlık", "Rol + Bağlam + Görev + Biçim", "Robot + Bilgisayar + Grafik + Baskı", "Rapor + Belge + Grup + Bölüm"], "answer": 1, "explanation": "Rol + Bağlam + Görev + Biçim (R+B+G+B) formülü, yapay zekâdan tam dersinize uygun kaliteli taslak almanın en kolay yoludur."}]}, {"key": "quiz:q18_mebkit_3d", "kind": "quiz", "quiz_id": "q18_mebkit_3d", "slide_id": 64, "day": 4, "day_label": "4. Gün", "title": "MEB-KİT ve 3B (Üç Boyutlu) Tasarım Pekiştirme Testi", "badge": "ÇEVRİMİÇİ ETKİLEŞİMLİ TEST #18 · MEB-KİT & 3B TASARIM", "questions": [{"q": "Okulunda henüz fiziksel robotik kiti bulunmayan bir öğretmen mebkit.eba.gov.tr platformunda öğrencileriyle proje deneyebilir mi?", "options": ["Hayır, mutlaka fiziksel kablo ve kart gereklidir.", "Evet! Platformun 'Simülasyon Destekli' modu sayesinde tüm kodlama ve devre projeleri ekranda donanımsız olarak test edilebilir!", "Yalnızca lise öğrencileri deneyebilir.", "Sadece ücretli abonelikle deneyebilir."], "answer": 1, "explanation": "mebkit.eba.gov.tr hem Blok Tabanlı hem Metin Tabanlı hem de Simülasyon Destekli çalışma sunar!"}, {"q": "MEB-KİT setindeki LDR (Işığa Duyarlı Direnç), DHT11 (Sıcaklık ve Nem Sensörü) ve HC-SR04 (Ultrasonik Mesafe Sensörü) sırasıyla neleri algılar?", "options": ["Sadece sesi, rengi ve ağırlığı", "Işığı, sıcaklık/nemi ve uzaklığı (mesafeyi)", "Sadece internet hızını", "Sadece pil yüzdesini"], "answer": 1, "explanation": "LDR = Işık · DHT11 = Sıcaklık ve Nem · HC-SR04 = Mesafe (Uzaklık) algılar!"}, {"q": "Bir 3B (Üç Boyutlu) tasarımın yazıcıda basılabilmesi için doğru dosya dönüşüm sırası hangisidir?", "options": [".MP3 → .JPG", "Tasarım (.STL — Üç Boyutlu Model) → Dilimleme → Yazıcı Komutu (.GCODE)", ".GCODE → .DOCX", "Doğrudan .TXT dosyasını yazıcıya atmak"], "answer": 1, "explanation": "Önce tasarım .STL olarak kaydedilir, ardından dilimleme (slicing) programında katmanlara bölünerek .GCODE dosyasına dönüştürülür."}, {"q": "Bilgisayarsız 'Omuzdan Kod Aktarma' sınıf oyunu ortaokul öğrencilerine en temel olarak hangi beceriyi kazandırır?", "options": ["Klavyede hızlı yazmayı", "Adım adım sıralı düşünme (algoritma) ve hata ayıklama (debugging) mantığını", "Sadece donanım tamirini", "Ezber yapmayı"], "answer": 1, "explanation": "Bilgisayarsız oyunlar, bilgisayar olmadan bile algoritmik düşünme ve hata ayıklama mantığını eğlenceli biçimde kazandırır."}, {"q": "3B yazıcıda modelin havada kalan dik çıkıntılarının baskı sırasında çökmemesi için dilimleme programında hangi ayar açılır?", "options": ["Ses ayarı", "Destek (Support) ayarı", "Ekran parlaklığı", "Yazıcıyı tamamen kapatma"], "answer": 1, "explanation": "Havada kalan çıkıntılar (özellikle 30°'den dik sarkmalar) için dilimleme programında 'Destek (Support)' açılır ve baskı sonrası temizlenir."}]}, {"key": "templates:all", "kind": "templates", "slide_id": 68, "day": 4, "day_label": "4. Gün", "title": "Aktif Öğrenme Etkinlik Şablonları (Gönderilenler)", "badge": "KİLİTLİ SİHİRBAZ #1 · ETKİNLİK ŞABLONLARI"}, {"key": "scenarios:all", "kind": "scenarios", "slide_id": 70, "day": 4, "day_label": "4. Gün", "title": "Teknoloji Odaklı Öğrenme Senaryoları (Gönderilenler)", "badge": "KİLİTLİ SİHİRBAZ #2 · ÖĞRENME SENARYOLARI"}, {"key": "quiz:q19_templates", "kind": "quiz", "quiz_id": "q19_templates", "slide_id": 71, "day": 4, "day_label": "4. Gün", "title": "Şablon & Senaryo Hata Avı: Hangisi Doğru, Hangisi Hatalı?", "badge": "ÇEVRİMİÇİ ETKİLEŞİMLİ TEST #19 · ŞABLON & SENARYO HATA AVI", "questions": [{"q": "Aktif Öğrenme Etkinlik Şablonunda uygulama adımları hangi özneyle ve nasıl yazılmalıdır?", "options": ["“Öğretmen tahtada 30 dakika boyunca konuyu anlatır.”", "“Öğrenciler 4'lü gruplarda kaynakları inceler, tartışır ve ortak ürünlerini tasarlar.” (Öğrenci özneli!)", "“Müdür sınıfı gezer.”", "“Kitaptaki tüm sayfalar sessizce kopyalanır.”"], "answer": 1, "explanation": "Aktif öğrenme şablonunda cümlenin öznesi her zaman ÖĞRENCİDİR; öğrencinin aktif eylemleri yazılır!"}, {"q": "Aktif Öğrenme Etkinlik Şablonunda toplam süre ve ara basamak süreleri nasıl planlanır?", "options": ["Toplam en fazla 80 dakika (1–2 ders) ve ara basamaklar 5'in katları (5, 10, 15, 20 dk) şeklinde", "Toplam 300 dakika ve ara basamaklar 7 dk, 13 dk, 22 dk şeklinde", "Hiç süre yazılmadan", "Yalnızca 5 dakikalık bir tek satır hâlinde"], "answer": 0, "explanation": "Standart etkinlik şablonu en fazla 80 dakika olarak planlanır ve tüm alt süreler 5'in katları şeklinde dengeli dağıtılır."}, {"q": "40 dakikalık bir Aktif Öğrenme Etkinliğinde ölçme-değerlendirme bölümüne ayrılacak süre en fazla kaç dakika olmalıdır?", "options": ["35 dakika", "En fazla 5 dakika (80 dakikalık etkinlikte en fazla 15 dakika)", "Hiç değerlendirme yapılmaz", "25 dakika"], "answer": 1, "explanation": "Dersin büyük bölümü aktif keşif ve üretime ayrılır; değerlendirme 40 dk'da en fazla 5 dk, 80 dk'da en fazla 15 dk olarak planlanır."}, {"q": "“Aktif Öğrenme Etkinliği” ile “Teknoloji Odaklı Öğrenme Senaryosu” arasındaki en temel fark nedir?", "options": ["İkisi arasında hiçbir fark yoktur.", "Etkinlik genellikle 1–2 derslik tek bir yapı taşıdır; Öğrenme Senaryosu ise gerçek yaşam problemi etrafında birden fazla öğrenme alanını, dersi ve teknolojiyi bağlayan bütüncül hikâyedir.", "Senaryoda hiç öğrenci olmaz.", "Etkinlik sadece bahçede yapılır."], "answer": 1, "explanation": "Öğrenme Senaryosu birden fazla öğrenme alanını ve etkinliği kapsayan büyük öğrenme yolculuğudur!"}, {"q": "Bir şablonun 'Farklılaştırma ve Kapsayıcılık' bölümünde aşağıdakilerden hangisinin yer alması en doğrudur?", "options": ["“Zorlanan öğrenciler derse katılmasın.”", "“Destek ihtiyacı olan öğrencilere resimli ipucu/kelime kartı, hızlı bitiren öğrencilere derinleştirme görevi sunulur; araçlar erişilebilir seçilir.”", "“Sadece en yüksek notlu 3 öğrenci konuşsun.”", "Bu bölüm boş bırakılır."], "answer": 1, "explanation": "Kapsayıcılık ve farklılaştırma, sınıfın her bir öğrencisinin kendi seviyesinden anlamlı katkı sunabilmesini güvence altına alır."}]}, {"key": "cls:q20_form_summ", "kind": "classifier", "quiz_id": "q20_form_summ", "slide_id": 75, "day": 5, "day_label": "5. Gün", "title": "Biçimlendirici mi, Özetleyici mi? (Ortaokul Örnekleriyle Ayırt Et!)", "badge": "ÇEVRİMİÇİ ETKİLEŞİMLİ TEST #20 · SINIFLANDIRMA (8 MADDE)", "categories": ["Biçimlendirici (Süreç / Öğrenme İçin)", "Özetleyici (Sonuç / Not İçin)"], "items": [{"text": "1. Fen dersinin ortasında öğrencilerin yeşil/sarı/kırmızı kart kaldırarak konuyu anlayıp anlamadığını göstermesi.", "answer": 0, "explanation": "Ders sürerken anlama düzeyini anında görmek ve gerekirse yeniden açıklamak Biçimlendiricidir!"}, {"text": "2. 1. Dönem 2. Matematik yazılı sınavının yapılıp e-Okul'a puan girilmesi.", "answer": 1, "explanation": "Ünite/dönem sonu puanlama ve karne notu verme Özetleyici değerlendirmedir."}, {"text": "3. İngilizce dersinin son 3 dakikasında öğrencilerin 3-2-1 Çıkış Bileti doldurup öğretmene vermesi.", "answer": 0, "explanation": "Bir sonraki derste hangi kelimelerin tekrar edileceğini belirlemek için yapılır: Biçimlendirici!"}, {"text": "4. 8. sınıf öğrencilerinin Haziran ayında girdiği LGS (Liselere Geçiş Sistemi) merkezî sınavı.", "answer": 1, "explanation": "Kademe sonu yerleştirme ve sonuç ölçme sınavı Özetleyici değerlendirmedir."}, {"text": "5. Türkçe öğretmeninin öğrencinin taslak hikâyesine puan vermeden 'Giriş çok akıcı, şimdi olay örgüsüne 1 sürpriz ekle' diye not yazması.", "answer": 0, "explanation": "Ürün henüz bitmeden geliştirmeye yönelik yapıcı dönüt vermek Biçimlendiricidir!"}, {"text": "6. Beden Eğitimi öğretmeninin antrenman sırasında öğrencinin pas tekniğini izleyip anında el pozisyonunu düzeltmesi.", "answer": 0, "explanation": "Performans anında not vermeden beceriyi geliştirmek için yapılan yönlendirme Biçimlendiricidir!"}, {"text": "7. Sosyal Bilgiler'de dönem sonunda teslim edilen proje ödevine 100 üzerinden karne notu verilmesi.", "answer": 1, "explanation": "Bitmiş ürüne dönem sonu karne puanı verilmesi Özetleyici değerlendirmedir."}, {"text": "8. Din Kültürü dersinde öğrencilerin 'Düşün–Eşleş–Paylaş' sonrası arkadaşlarının sunumuna '2 Yıldız 1 Dilek' yazması.", "answer": 0, "explanation": "Öğrenmeyi süreç içinde akran dönütüyle güçlendirmek Biçimlendirici (ve Öğrenme Olarak) değerlendirmedir!"}]}, {"key": "quiz:q21_stage_lift", "kind": "quiz", "quiz_id": "q21_stage_lift", "slide_id": 78, "day": 5, "day_label": "5. Gün", "title": "Hangi Teknik Öğrenciyi Daha Üst Düzey Düşünmeye Taşır?", "badge": "ÇEVRİMİÇİ ETKİLEŞİMLİ TEST #21 · BİLİŞSEL DÜZEYİ YÜKSELT!", "questions": [{"q": "Trafik Işığı kartlarında SARI kartı kaldıran bir öğrenci öğretmenine hangi mesajı vermektedir?", "options": ["Dersi hiç dinlemedim.", "Sanırım anladım, ama biraz daha açıklayabilir misiniz?", "Zil çaldı, teneffüse çıkalım.", "Bana 100 puan verin."], "answer": 1, "explanation": "Sarı kart: 'Sanırım anladım, ama biraz daha açıklayabilir misiniz?' demektir — Yeşil kartlı akranla 2 dk eşleştirme için harika bir fırsattır!"}, {"q": "İlköğretim Matematik dersinde öğretmen tahtaya bilerek 2 işlem hatası içeren bir çözüm yazıyor ve 'Dedektifler, 60 saniyede hatayı bulup neden yanlış olduğunu açıklayın!' diyor. Bu hangi tekniktir?", "options": ["Ezbere tekrar", "Hata Avı (Çözümleme / Analiz düzeyinde biçimlendirici teknik)", "Özetleyici karne sınavı", "Sessiz kopyalama"], "answer": 1, "explanation": "Hata Avı, öğrencinin bilgiyi sadece ezberlemesini değil, çözümleme (analiz) yaparak nedeni açıklammasını sağlar!"}, {"q": "Fen Bilimleri öğretmeni deneyi yapmadan önce 'Sizce buz suya atılınca su seviyesi ne olur?' diye soruyor, deneyi yaptırıyor ve ardından nedeni açıklatıyor. Bu hangi tekniktir?", "options": ["POE (Tahmin Et – Gözlemle – Açıkla)", "Sadece boşluk doldurma", "Sadece yazılı sınav", "Kopyala–yapıştır"], "answer": 0, "explanation": "POE (Tahmin Et–Gözlemle–Açıkla), öğrencinin zihnindeki kavram yanılgılarını görünür kılan harika bir aktif sorgulama tekniğidir."}, {"q": "Sosyal Bilgiler veya Din Kültürü dersinde öğrencilerin rastgele fikir söylemek yerine 'İddiam şu, kanıtım şu, gerekçem şu' yapısıyla konuşmasını sağlayan teknik hangisidir?", "options": ["CER (İddia – Kanıt – Gerekçe)", "Sadece parmak kaldırma", "Sessiz okuma", "Ezberleme"], "answer": 0, "explanation": "CER (İddia–Kanıt–Gerekçe), öğrencilere eleştirel düşünme ve kanıta dayalı tartışma kültürü kazandırır."}, {"q": "Çekingen öğrencilerin başkalarının yanında 'Anlamadım' demeye utandığı bir sınıfta öğretmenin uygulayabileceği en güvenli 10 saniyelik kontrol hangisidir?", "options": ["Anlamayanları tahtaya çıkarıp bekletmek", "“Gözlerinizi kapatın, sadece ben göreceğim” diyerek Başparmak Kontrolü veya gizli 1 Dakikalık Kâğıt almak", "Hiç soru sormadan konuyu bitirmek", "Sadece en ön sıradaki 2 öğrenciye sormak"], "answer": 1, "explanation": "Gözler kapalı Başparmak Kontrolü veya anonim 1 Dakikalık Kâğıt psikolojik güvenliği koruyarak gerçek anlama verisini ortaya çıkarır!"}]}, {"key": "cls:q22_feedback", "kind": "classifier", "quiz_id": "q22_feedback", "slide_id": 81, "day": 5, "day_label": "5. Gün", "title": "Yapıcı Geri Bildirim mi, Etkisiz / Yıkıcı Yorum mu?", "badge": "ÇEVRİMİÇİ ETKİLEŞİMLİ TEST #22 · SINIFLANDIRMA (7 MADDE)", "categories": ["Yapıcı & Etkili Geri Bildirim", "Etkisiz / Yıkıcı Yorum"], "items": [{"text": "1. “Sen zaten bu derste hiçbir zaman dikkatli olamıyorsun!”", "answer": 1, "explanation": "Kişiliği etiketler ('hiçbir zaman') ve hiçbir çözüm yolu sunmaz: Yıkıcı yorum!"}, {"text": "2. “İngilizce diyaloğunda telaffuzun çok anlaşılırdı; bir sonraki denemede 2 tane daha soru cümlesi eklersen harika olur!”", "answer": 0, "explanation": "Güçlü yönü somutça görür ve ileriye dönük net bir adım verir: Yapıcı geri bildirim!"}, {"text": "3. “Olmamış, git baştan yap!”", "answer": 1, "explanation": "Neyin eksik olduğu ve nasıl düzeltileceği belirsizdir: Etkisiz yorum!"}, {"text": "4. “Problemin ilk 2 adımını kusursuz kurmuşsun; 3. adımda kesir paydalarını eşitlemeye tekrar baksan ne görürsün?”", "answer": 0, "explanation": "Gelişim Diyaloğu! Emek takdir edilir ve öğrencinin hatasını kendi bulması sağlanır."}, {"text": "5. “Bak arkadaşın Ayşe 100 aldı, sen neden onun gibi çalışmıyorsun?”", "answer": 1, "explanation": "Öğrencileri birbirleriyle kıyaslamak öz güveni zedeler ve akran ilişkisini bozar: Yıkıcı yorum!"}, {"text": "6. “Pas verirken duruşun çok dengeliydi; bir sonraki antrenmanda topu atarken gözünle arkadaşının koşu yönünü takip etmeyi dene!”", "answer": 0, "explanation": "Somut gözlem + geleceğe dönük uygulanabilir İleri Bildirim (Feedforward)!"}, {"text": "7. “Aferin, çok zekisin!” (Hangi çabanın iyi olduğunu hiç söylemeden)", "answer": 1, "explanation": "Sadece 'zekisin' demek çabayı değil sabit etiketi över; öğrenci zorlanınca 'Demek ki zeki değilmişim' diye pes edebilir!"}]}, {"key": "quiz:q_final_exam", "kind": "quiz", "quiz_id": "q_final_exam", "slide_id": 84, "day": 5, "day_label": "5. Gün", "title": "5 Günlük Eğitim Büyük Final Testi & Gün Bazlı Başarı Karnesi", "badge": "BÜYÜK ÇEVRİMİÇİ FİNAL SINAVI · 15 SORU (5 GÜNÜN ÖZETİ)", "questions": [{"day_tag": "1. Gün", "q": "1. Eğitimde 4C kısaltması hangi dört temel 21. yüzyıl becerisini ifade eder?", "options": ["Kopyalama, Ezberleme, Sessizlik, Hız", "Eleştirel Düşünme, İş Birliği, İletişim ve Yaratıcılık", "Bilgisayar, Kablo, Kamera, Kodlama", "Matematik, Fizik, Kimya, Biyoloji"], "answer": 1, "explanation": "4C: Eleştirel Düşünme (Critical Thinking), İş Birliği (Collaboration), İletişim (Communication) ve Yaratıcılık (Creativity)."}, {"day_tag": "1. Gün", "q": "2. Aktif Öğrenme sınıfında öğretmenin birincil rolü aşağıdakilerden hangisidir?", "options": ["40 dakika boyunca kürsüden aralıksız tek başına konuşmak", "Öğrenme deneyimini tasarlayan, gözlemleyen, sorularla derinleştiren rehber ve kolaylaştırıcı olmak", "Öğrencileri tamamen başıboş bırakmak", "Sadece ders kitabını baştan sona tahtaya yazmak"], "answer": 1, "explanation": "Aktif öğrenmede öğretmen 'kendi başına bilgi aktaran' değil, öğrenmeyi tasarlayan ve yönlendiren güçlü bir rehberdir."}, {"day_tag": "1. Gün", "q": "3. TYMM (Türkiye Yüzyılı Maarif Modeli) içinde yer alan SDB kısaltmasının açılımı nedir?", "options": ["Sınıf Donanım Belgesi", "Sosyal-Duygusal Öğrenme Becerileri", "Standart Ders Bütçesi", "Sınav Değerlendirme Birimi"], "answer": 1, "explanation": "SDB = Sosyal-Duygusal Öğrenme Becerileri (Empati, öz düzenleme, iş birliği, sorumlu karar alma)."}, {"day_tag": "2. Gün", "q": "4. Öğrencilerin önce aynı alt konuda uzmanlaşıp ardından kendi ana gruplarına dönerek birbirlerine öğretmenlik yaptığı teknik hangisidir?", "options": ["Yapboz (Jigsaw — Ayrılıp Birleşme)", "Sadece sessiz okuma", "Tek yönlü düz anlatım", "Kopya çekme"], "answer": 0, "explanation": "Yapboz (Ayrılıp Birleşme) tekniğinde 1. turda uzmanlaşılır, 2. turda her uzman kendi grubuna konuyu öğretir!"}, {"day_tag": "2. Gün", "q": "5. Ters Yüz Öğrenme (Flipped Classroom) yaklaşımının en temel mantığı nedir?", "options": ["Sıraları ters çevirip duvara bakmak", "Temel konu anlatımını dersten önce kısa video/materyalle inceletip, 40 dakikalık sınıf zamanını tamamen soru çözme, tartışma ve aktif üretime ayırmak", "Öğrencilere hiç konu göstermemek", "Sadece sınav günü ders işlemek"], "answer": 1, "explanation": "Ters Yüz Öğrenme, öğretmenin sınıfta olduğu en değerli zamanı pasif anlatım yerine aktif uygulama ve birebir desteğe ayırır!"}, {"day_tag": "2. Gün", "q": "6. Okulda Tip-3 Yenilikçi Sınıfın sürdürülebilir ve adil kullanılması için en doğru yöntem hangisidir?", "options": ["Cihazlar zarar görmesin diye sınıfı hep kilitli tutmak", "Dönem başında okul yönetimi ve tüm zümrelerin ortak katılımıyla şeffaf haftalık kullanım planı oluşturmak", "Sınıfı yalnızca tek bir branşa ayırmak", "Sadece misafir geldiğinde açmak"], "answer": 1, "explanation": "Tüm branşları kapsayan şeffaf haftalık planlama ve kısa teslim rutini, Yenilikçi Sınıfı okulun yaşayan kalbi yapar."}, {"day_tag": "3. Gün", "q": "7. Yenilikçi Sınıfın 6 Esnek Öğrenme Alanı (Araştırma, İş Birliği, Etkileşim, Geliştirme, Sunum, Üretim) ile ilgili hangisi doğrudur?", "options": ["Duvarla ayrılmış 6 ayrı sabit oda olmalıdır.", "Dersin ihtiyacına göre birkaç dakikada şekil değiştirebilen 6 esnek öğrenme sürecidir; bir derste 2-3 alan da kullanılabilir.", "Yalnızca Fen laboratuvarında uygulanabilir.", "Sadece lise sınıfları içindir."], "answer": 1, "explanation": "6 alan sabit odalar değil; hareketli düzen ve aktif pedagojiyle derse göre kurulan esnek öğrenme süreçleridir."}, {"day_tag": "3. Gün", "q": "8. yenilikcisinif.eba.gov.tr portalındaki hazır bir Microsoft Forms formunu kendi sınıfınız için kullanmak istediğinizde ne yapmalısınız?", "options": ["Ücretli okul lisansı satın almalısınız.", "Mevcut Gmail adresinizle bile ücretsiz Microsoft hesabı açıp sağ üstteki 'Çoğalt' düğmesiyle kendi kopyanızı almalısınız.", "Formu yeniden elle yazmalısınız.", "Hiç kullanamazsınız."], "answer": 1, "explanation": "Portalın SSS (Sıkça Sorulan Sorular) bölümündeki bu pratik çözümle saniyeler içinde kendi sınıf kopyanızı oluşturabilirsiniz!"}, {"day_tag": "3. Gün", "q": "9. Garanti kapsamındaki bir Yenilikçi Sınıf donanımı arızalandığında okul yönetimi nasıl bir yol izlemelidir?", "options": ["Cihazı söküp kendi tamir etmeye çalışmalıdır.", "Yetkisiz müdahale etmeden fatihpys.eba.gov.tr (FATİH Proje Yönetim Sistemi) üzerinden resmî arıza kaydı açmalıdır.", "Dışarıdaki tamirciye götürmelidir.", "Cihazı depoya kaldırmalıdır."], "answer": 1, "explanation": "Garanti hakkının korunması için yetkisiz müdahale yapılmaz ve FATİH PYS üzerinden servis kaydı oluşturulur."}, {"day_tag": "4. Gün", "q": "10. Aşağıdakilerden hangisi tamamı ÜCRETSİZ ve AÇIK KAYNAK KODLU (FOSS) eğitim araçlarından oluşan bir gruptur?", "options": ["H5P · Excalidraw · CryptPad · PhET · Audacity · OBS Studio · Shotcut · LibreOffice", "Yalnızca kredi kartı abonelikli ticari uygulamalar", "Filigranlı ve 3 günlük deneme sürümü olan yazılımlar", "Öğrenciden T.C. kimlik isteyen yabancı siteler"], "answer": 0, "explanation": "Bu açık kaynak araçlar ücretsiz, reklamsız, filigransız ve hem Windows hem Pardus tahtalarla tam uyumludur!"}, {"day_tag": "4. Gün", "q": "11. mebkit.eba.gov.tr platformu hakkında aşağıdakilerden hangisi DOĞRUDUR?", "options": ["Fiziksel robot seti olmadan kesinlikle açılamaz.", "Blok Tabanlı, Metin Tabanlı ve Simülasyon Destekli çalışma sunarak donanım olmadan bile kodlama projelerinin ekranda test edilmesini sağlar.", "Yalnızca İngilizce dilindedir.", "Ücretli abonelik gerektirir."], "answer": 1, "explanation": "mebkit.eba.gov.tr tamamen ücretsiz, Türkçe ve simülasyon destekli millî kodlama platformumuzdur!"}, {"day_tag": "4. Gün", "q": "12. Aktif Öğrenme Etkinlik Şablonu yazılırken uyulması gereken 2 temel kural hangisidir?", "options": ["Süre 200 dakika olmalı ve 'Öğretmen anlatır' diye yazılmalıdır.", "Toplam süre en fazla 80 dakika (5'in katları) olmalı ve uygulama adımları ÖĞRENCİ ÖZNELİ ('Öğrenciler araştırır, tasarlar...') yazılmalıdır.", "Hiç değerlendirme olmamalıdır.", "Sadece 1 branş kullanabilir."], "answer": 1, "explanation": "≤80 dk toplam süre, 5'in katları, dengeli ölçme (≤5 / ≤15 dk) ve öğrenci özneli dil şablonun altın kurallarıdır."}, {"day_tag": "5. Gün", "q": "13. Çorba Benzetmesine göre, 'Aşçının çorba hâlâ tencerede kaynarken tadına bakıp tuzu eksikse eklemesi' hangi değerlendirme türüne karşılık gelir?", "options": ["Özetleyici (Sonuç / Karne) Değerlendirme", "Biçimlendirici (Süreç / Öğrenme İçin) Değerlendirme", "LGS (Liselere Geçiş Sistemi) Sınavı", "Dönem sonu belgeleme"], "answer": 1, "explanation": "Öğrenme sürerken eksikleri yakalayıp hemen desteklemek Biçimlendirici (Öğrenme İçin) değerlendirmedir!"}, {"day_tag": "5. Gün", "q": "14. Trafik Işığı biçimlendirici tekniğinde SARI kart ne anlama gelir?", "options": ["Hiçbir şey anlamadım.", "Sanırım anladım, ama biraz daha açıklayabilir misiniz?", "Dersi bitirelim.", "Sınav yapalım."], "answer": 1, "explanation": "Sarı kart: 'Sanırım anladım, ama biraz daha açıklayabilir misiniz?' — anında destek veya akran eşleştirmesi işaretidir."}, {"day_tag": "5. Gün", "q": "15. Aşağıdakilerden hangisi Yapıcı ve Etkili bir Geri Bildirim örneğidir?", "options": ["“Sen zaten hep dikkatsizsin!”", "“Olmamış, baştan yap!”", "“Konuşmanda örneklerin çok ilgi çekiciydi; bir sonraki sunumda ses tonunu biraz yükselterek arka sırayla da göz teması kurarsan harika olur!”", "“Bak arkadaşın 100 aldı, sen alamadın!”"], "answer": 2, "explanation": "Kişiliği etiketlemeden göreve/çabaya odaklanan, güçlü yönü gören ve geleceğe net adım veren en etkili yapıcı geri bildirimdir!"}]}, {"key": "exit:all", "kind": "exit", "slide_id": 86, "day": 5, "day_label": "5. Gün", "title": "3 – 2 – 1 Çıkış Biletleri (Katılımcı Yansıtmaları)", "badge": "KAPANIŞ · 3-2-1 ÇIKIŞ BİLETİ"}];
+
+const params = new URLSearchParams(window.location.search);
+let selectedKey = params.get("etkinlik") || ACTIVITIES[0].key;
+if (!ACTIVITIES.some(a => a.key === selectedKey)) selectedKey = ACTIVITIES[0].key;
+
+let dayFilter = "all";
+let revealAnswers = false; // Default hidden until trainer clicks "Doğru Cevabı Göster"!
+let hideNames = false;     // KVKK-friendly anonymous projection toggle
+let zoomLevel = 1.0;
+let serverOnline = false;
+let resultsPollTimer = null;
+let cloudRoomRes = (params.get("oda") || "").trim().toUpperCase().replace(/[^A-Z0-9-]/g, "");
+let cloudResTimer = null;
+let cloudResES = null;
+let cloudResLastId = "";
+let seenResMsgIds = new Set();
+let demoMode = false;
+
+function getDefaultSiteRoomRes() {
+  const normPath = (window.location.origin + window.location.pathname)
+    .replace(/\/(index\.html|Yenilikci_Sinif_Aktif_Ogrenme_Sunum_2026\.html|Katilimci_Yanitlari_2026\.html)$/i, "")
+    .replace(/\/+$/, "")
+    .toLowerCase();
+  return "SITE-" + dualHashRes("YS2026_LIVE_HOST::" + normPath).replace("-", "").slice(0, 12).toUpperCase();
+}
+function ensureResRoom() {
+  if (!cloudRoomRes) cloudRoomRes = getDefaultSiteRoomRes();
+  return cloudRoomRes;
+}
+function getResPartTopic() {
+  return "ys2026/" + ensureResRoom().toLowerCase() + "/ans";
+}
+function getResRosterTopic() {
+  return "ys2026/" + ensureResRoom().toLowerCase() + "/roster";
+}
+function getResSlideTopic() {
+  return "ys2026/" + ensureResRoom().toLowerCase() + "/slide";
+}
+
+let DATA = {
+  participants: {},
+  quiz_answers: {},
+  cls_answers: {},
+  warmup_posts: {},
+  exit_tickets: {},
+  templates: {},
+  scenarios: {}
+};
+
+function esc(str) {
+  return String(str ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+let isResMobile = params.get("mod") === "mobil" || localStorage.getItem("ys2026_mobile_pref") === "1" || window.innerWidth <= 820;
+function applyResMobile() {
+  document.body.classList.toggle("mobile-mode", isResMobile);
+  const b = document.getElementById("resMobileBtn");
+  if (b) b.textContent = isResMobile ? "🖥️ Tahta Modu" : "📱 Cep Modu";
+}
+function toggleResMobileMode() {
+  isResMobile = !isResMobile;
+  try { localStorage.setItem("ys2026_mobile_pref", isResMobile ? "1" : "0"); } catch {}
+  applyResMobile();
+}
+function adjustZoom(d) {
+  zoomLevel = Math.max(0.84, Math.min(1.32, +(zoomLevel + d).toFixed(2)));
+  document.documentElement.style.setProperty("--zoom", String(zoomLevel));
+}
+function toggleReveal() {
+  revealAnswers = !revealAnswers;
+  document.getElementById("revealBtn").textContent = revealAnswers ? "🙈 Doğru Cevabı Gizle" : "👁️ Doğru Cevabı Göster";
+  renderMain();
+}
+function toggleAnon() {
+  hideNames = !hideNames;
+  document.getElementById("anonBtn").textContent = hideNames ? "👤 İsimleri Göster" : "🔒 İsimleri Gizle";
+  renderMain();
+}
+function setDayFilter(val, btn) {
+  dayFilter = val;
+  document.querySelectorAll(".f-pill").forEach(b => b.classList.remove("active"));
+  if (btn) btn.classList.add("active");
+  renderSidebar();
+}
+function selectActivity(key) {
+  selectedKey = key;
+  const u = new URL(window.location.href);
+  u.searchParams.set("etkinlik", key);
+  history.replaceState(null, "", u.toString());
+  renderSidebar();
+  renderMain();
+}
+
+function getParticipantLabel(pid, fallbackName) {
+  if (hideNames) {
+    const keys = Object.keys(DATA.participants);
+    const idx = keys.indexOf(pid);
+    return `Katılımcı #${idx >= 0 ? idx + 1 : "•"}`;
+  }
+  const p = DATA.participants[pid];
+  if (p) return p.branch ? `${p.name} (${p.branch})` : p.name;
+  return fallbackName || "Katılımcı";
+}
+
+function countResponsesFor(act) {
+  if (act.kind === "quiz") {
+    const qmap = DATA.quiz_answers[act.quiz_id] || {};
+    const pids = new Set();
+    Object.values(qmap).forEach(pm => Object.keys(pm).forEach(pid => pids.add(pid)));
+    return pids.size;
+  }
+  if (act.kind === "classifier") {
+    const cmap = DATA.cls_answers[act.quiz_id] || {};
+    const pids = new Set();
+    Object.values(cmap).forEach(pm => Object.keys(pm).forEach(pid => pids.add(pid)));
+    return pids.size;
+  }
+  if (act.kind === "warmup") {
+    return (DATA.warmup_posts[String(act.slide_id)] || []).length;
+  }
+  if (act.kind === "exit") {
+    return Object.keys(DATA.exit_tickets || {}).length;
+  }
+  if (act.kind === "templates") {
+    return Object.keys(DATA.templates || {}).length;
+  }
+  if (act.kind === "scenarios") {
+    return Object.keys(DATA.scenarios || {}).length;
+  }
+  return 0;
+}
+
+function loadLocalFallback() {
+  try {
+    const raw = localStorage.getItem("ys2026_local_snapshot");
+    if (raw) {
+      const snap = JSON.parse(raw);
+      if (snap && snap.participants) DATA = snap;
+    }
+  } catch {}
+}
+
+function mergeCloudEventIntoData(ev) {
+  DATA.participants = DATA.participants || {};
+  DATA.quiz_answers = DATA.quiz_answers || {};
+  DATA.cls_answers = DATA.cls_answers || {};
+  DATA.warmup_posts = DATA.warmup_posts || {};
+  DATA.exit_tickets = DATA.exit_tickets || {};
+  DATA.templates = DATA.templates || {};
+  DATA.scenarios = DATA.scenarios || {};
+  const pid = ev.pid || "anon";
+  DATA.participants[pid] = { name: ev.name || "Katılımcı", branch: ev.branch || "", last_seen: Date.now() / 1000 };
+  if (ev.kind === "quiz") {
+    DATA.quiz_answers[ev.quiz_id] = DATA.quiz_answers[ev.quiz_id] || {};
+    DATA.quiz_answers[ev.quiz_id][String(ev.q_idx)] = DATA.quiz_answers[ev.quiz_id][String(ev.q_idx)] || {};
+    DATA.quiz_answers[ev.quiz_id][String(ev.q_idx)][pid] = ev.opt_idx;
+  } else if (ev.kind === "classifier") {
+    DATA.cls_answers[ev.quiz_id] = DATA.cls_answers[ev.quiz_id] || {};
+    DATA.cls_answers[ev.quiz_id][String(ev.item_idx)] = DATA.cls_answers[ev.quiz_id][String(ev.item_idx)] || {};
+    DATA.cls_answers[ev.quiz_id][String(ev.item_idx)][pid] = ev.cat_idx;
+  } else if (ev.kind === "warmup" && ev.text) {
+    const sid = String(ev.slide_id);
+    DATA.warmup_posts[sid] = DATA.warmup_posts[sid] || [];
+    if (!DATA.warmup_posts[sid].some(p => p.pid === pid && p.text === ev.text)) {
+      DATA.warmup_posts[sid].push({ pid, name: ev.name || "Katılımcı", text: ev.text, ts: ev.ts || Date.now() });
+    }
+  } else if (ev.kind === "exit") {
+    DATA.exit_tickets[pid] = { name: ev.name || "Katılımcı", three: ev.three || "", two: ev.two || "", one: ev.one || "", ts: ev.ts || Date.now() };
+  } else if (ev.kind === "template" && ev.data) {
+    DATA.templates[pid] = { pid, author: ev.author || ev.name || "Katılımcı", branch: ev.branch || "", data: ev.data, ts: ev.ts || Date.now() };
+  } else if (ev.kind === "scenario" && ev.data) {
+    DATA.scenarios[pid] = { pid, author: ev.author || ev.name || "Katılımcı", branch: ev.branch || "", data: ev.data, ts: ev.ts || Date.now() };
+  }
+}
+
+const RES_MQTT_BROKERS = [
+  "wss://broker.hivemq.com:8884/mqtt",
+  "wss://broker.emqx.io:8084/mqtt"
+];
+let resMqtt = null;
+
+function createResMqtt(onMsg) {
+  const enc = new TextEncoder(), dec = new TextDecoder();
+  let ws = null, bIdx = 0, connected = false, pingT = null, recT = null, pidN = 1;
+  const subs = new Set(), outbox = [];
+  const varLen = n => { const a=[]; do{ let d=n%128; n=Math.floor(n/128); if(n>0) d|=0x80; a.push(d); }while(n>0); return a; };
+  const eStr = s => { const b=enc.encode(String(s)); return [(b.length>>8)&255, b.length&255, ...b]; };
+  const send = b => { if (ws && ws.readyState === 1) ws.send(new Uint8Array(b)); };
+  const pSub = t => { const id=pidN++&65535||1; const bd=[(id>>8)&255,id&255,...eStr(t),0]; return [0x82,...varLen(bd.length),...bd]; };
+  const pPub = (t,txt,ret) => { const tb=eStr(t), pb=enc.encode(String(txt)), bl=tb.length+pb.length, h=[ret?0x31:0x30,...varLen(bl)]; const o=new Uint8Array(h.length+bl); o.set(h,0); o.set(tb,h.length); o.set(pb,h.length+tb.length); return o; };
+  function parse(buf) {
+    let pos = 0;
+    while (pos + 2 <= buf.length) {
+      const b0 = buf[pos], pt = b0 >> 4;
+      let m = 1, rl = 0, idx = pos + 1, ok = false;
+      while (idx < buf.length) { const d = buf[idx++]; rl += (d & 127) * m; m *= 128; if (!(d & 128)) { ok = true; break; } }
+      if (!ok || idx + rl > buf.length) break;
+      const s = idx, e = idx + rl;
+      if (pt === 2 && rl >= 2 && buf[s + 1] === 0) {
+        connected = true;
+        subs.forEach(t => send(pSub(t)));
+        while (outbox.length) { const q = outbox.shift(); send(pPub(q.t, q.txt, q.ret)); }
+      } else if (pt === 3 && rl >= 2) {
+        const tl = (buf[s] << 8) | buf[s + 1], te = s + 2 + tl;
+        if (te <= e) {
+          const topic = dec.decode(buf.subarray(s + 2, te));
+          const qos = (b0 >> 1) & 3;
+          const ps = te + (qos > 0 ? 2 : 0);
+          onMsg(topic, ps <= e ? dec.decode(buf.subarray(ps, e)) : "");
+        }
+      }
+      pos = e;
+    }
+  }
+  function conn() {
+    clearTimeout(recT);
+    const url = RES_MQTT_BROKERS[bIdx % RES_MQTT_BROKERS.length];
+    let opened = false;
+    try { ws = new WebSocket(url, "mqtt"); ws.binaryType = "arraybuffer"; } catch { bIdx++; recT = setTimeout(conn, 2500); return; }
+    const g = setTimeout(() => { if (!connected && ws && ws.readyState !== 3) try { ws.close(); } catch {} }, 5500);
+    ws.onopen = () => {
+      opened = true;
+      const vh = [...eStr("MQTT"), 4, 2, 0, 45], pl = eStr("ys26_res_" + Math.floor(Math.random()*99999));
+      send([0x10, ...varLen(vh.length + pl.length), ...vh, ...pl]);
+      clearInterval(pingT);
+      pingT = setInterval(() => { if (connected) send([0xc0, 0]); }, 25000);
+    };
+    ws.onmessage = e => { if (e.data instanceof ArrayBuffer) parse(new Uint8Array(e.data)); };
+    ws.onclose = () => { clearTimeout(g); clearInterval(pingT); const wc = connected; connected = false; if (!wc && !opened) bIdx++; recT = setTimeout(conn, 2500); };
+  }
+  conn();
+  return {
+    subscribe(t) { if (!subs.has(t)) { subs.add(t); if (connected) send(pSub(t)); } },
+    publish(t, txt, ret=false) { if (connected) send(pPub(t, txt, ret)); else outbox.push({ t, txt, ret }); }
+  };
+}
+
+function startResCloudStream() {
+  if (serverOnline || !window.location.protocol.startsWith("http")) return;
+  if (!resMqtt) {
+    resMqtt = createResMqtt((topic, text) => {
+      if (!text || demoMode) return;
+      const resetEpLocal = Number(localStorage.getItem("ys2026_v5_reset_epoch") || "0") || 0;
+      try {
+        const ev = JSON.parse(text);
+        if (topic.startsWith(getResRosterTopic() + "/") && ev.pid && (ev.ts || 0) >= resetEpLocal) {
+          mergeCloudEventIntoData({ pid: ev.pid, name: ev.name, branch: ev.branch, kind: "join", ts: ev.ts });
+        } else if (topic === getResPartTopic() && ev.t === "ans" && (ev.ts || 0) >= resetEpLocal) {
+          mergeCloudEventIntoData(ev);
+        } else return;
+        try { localStorage.setItem("ys2026_local_snapshot", JSON.stringify(DATA)); } catch {}
+        document.getElementById("connStatus").textContent = `🟢 Canlı Yayın (WSS) · ${Object.keys(DATA.participants || {}).length} Katılımcı`;
+        renderAll();
+      } catch {}
+    });
+  }
+  resMqtt.subscribe(getResRosterTopic() + "/+");
+  resMqtt.subscribe(getResPartTopic());
+}
+
+async function fetchLiveResults(initialProbe=false) {
+  if (demoMode) return;
+  if (!window.location.protocol.startsWith("http")) {
+    serverOnline = false;
+    loadLocalFallback();
+    document.getElementById("connStatus").textContent = "💾 Kalıcı Yerel Kayıt (Canlı Wi-Fi için .bat çalıştırın)";
+    applyResMobile();
+renderAll();
+    return;
+  }
+  if (initialProbe || serverOnline) {
+    try {
+      const r = await fetch("/api/all-results", { cache: "no-store" });
+      if (r.ok) {
+        const json = await r.json();
+        if (json && json.ok) {
+          const first = !serverOnline;
+          serverOnline = true;
+          DATA = json;
+          document.getElementById("connStatus").textContent = `🟢 Canlı + Kalıcı Kayıt · ${Object.keys(DATA.participants || {}).length} Katılımcı`;
+          applyResMobile();
+renderAll();
+          if (first && !resultsPollTimer) {
+            resultsPollTimer = setInterval(() => fetchLiveResults(false), 2500);
+          }
+          return;
+        }
+      }
+    } catch {}
+  }
+  serverOnline = false;
+  loadLocalFallback();
+  ensureResRoom();
+  document.getElementById("connStatus").textContent = `📡 Canlı Yayın + Kalıcı Kayıt · ${Object.keys(DATA.participants || {}).length} Katılımcı`;
+  applyResMobile();
+  renderAll();
+  startResCloudStream();
+}
+
+function loadDemoData() {
+  demoMode = !demoMode;
+  if (!demoMode) { fetchLiveResults(); return; }
+  document.getElementById("connStatus").textContent = "✨ Örnek Sınıf Verisi (Prova Modu)";
+  const names = [
+    ["p1", "Grup 1 (İngilizce)", "İngilizce"], ["p2", "Grup 2 (Sosyal Bilgiler)", "Sosyal Bilgiler"],
+    ["p3", "Grup 3 (Din Kültürü)", "Din Kültürü ve Ahlâk Bilgisi"], ["p4", "Grup 4 (Fen Bilimleri)", "Fen Bilimleri"],
+    ["p5", "Grup 5 (Matematik)", "İlköğretim Matematik"], ["p6", "Grup 6 (Rehberlik)", "Rehberlik"],
+    ["p7", "Grup 7 (Türkçe)", "Türkçe"], ["p8", "Grup 8 (Beden Eğitimi)", "Beden Eğitimi"]
+  ];
+  const participants = {};
+  names.forEach(([id, name, branch]) => participants[id] = { name, branch, last_seen: Date.now() / 1000 });
+  const quiz_answers = {};
+  const cls_answers = {};
+  ACTIVITIES.forEach(a => {
+    if (a.kind === "quiz") {
+      quiz_answers[a.quiz_id] = {};
+      a.questions.forEach((q, qi) => {
+        quiz_answers[a.quiz_id][String(qi)] = {};
+        names.forEach(([pid], ni) => {
+          quiz_answers[a.quiz_id][String(qi)][pid] = (ni < 6) ? q.answer : ((q.answer + 1) % q.options.length);
+        });
+      });
+    } else if (a.kind === "classifier") {
+      cls_answers[a.quiz_id] = {};
+      a.items.forEach((it, ii) => {
+        cls_answers[a.quiz_id][String(ii)] = {};
+        names.forEach(([pid], ni) => {
+          cls_answers[a.quiz_id][String(ii)][pid] = (ni < 6) ? it.answer : (1 - it.answer);
+        });
+      });
+    }
+  });
+  DATA = {
+    participants,
+    quiz_answers,
+    cls_answers,
+    warmup_posts: {
+      "2": [
+        { pid: "p1", name: "Ayşe Y.", text: "Fen derslerimde 4C ve MEB-KİT etkinliklerini sıfırdan öğrenmek istiyorum." },
+        { pid: "p2", name: "Mehmet K.", text: "Matematikte soyut kavramları GeoGebra ve 3B yazıcı ile somutlaştırmak." },
+        { pid: "p3", name: "Zeynep A.", text: "Türkçe dersinde tüm sınıfı aynı anda derse katacak aktif teknikler edinmek." },
+        { pid: "p4", name: "Ahmet D.", text: "Tarih dersini ezberden çıkarıp sorgulamaya dayalı senaryolara dönüştürmek." }
+      ],
+      "5": [
+        { pid: "p2", name: "Mehmet K.", text: "40 dakikalık ders süresi müfredat + etkinlik için dar geliyor." },
+        { pid: "p3", name: "Zeynep A.", text: "36 kişilik kalabalık sınıfta hareketli grup çalışması yönetmek zor görünüyor." },
+        { pid: "p5", name: "Elif S.", text: "Her ders için sıfırdan dijital materyal hazırlamak çok zaman alıyor." }
+      ],
+      "52": [
+        { pid: "p1", name: "Grup 1 (İngilizce)", text: "U düzeninde Etkileşim + Sunum alanını hemen 6. sınıflarda deneyeceğiz!" },
+        { pid: "p3", name: "Grup 3 (Din Kültürü)", text: "yenilikcisinif.eba.gov.tr portalındaki 2 Yıldız 1 Dilek etkinliğini sınıfa uyarlayacağız." }
+      ]
+    },
+    templates: {
+      "p1": {
+        pid: "p1", author: "Grup 1 (İngilizce Zümresi)", branch: "İngilizce",
+        data: {
+          title: "My Dream Eco-Town (Çevre Dostu Şehrim)", grade: "6. Sınıf", duration: "40 Dakika (1 Ders)",
+          unit: "Saving the Planet", outcome: "Öğrenciler çevre önerilerini İngilizce cümlelerle grupça tasarlayıp sunar.",
+          zones: "İş Birliği, Üretim, Sunum", skills4c: "İş Birliği, İletişim, Yaratıcılık",
+          technique: "Düşün-Eşleş-Paylaş + Galeri Yürüyüşü · Sorumluluk",
+          layout: "4'lü Grup Kümesi (Sözcü, Çizer, Kelime Uzmanı, Zaman Yöneticisi)",
+          tools: "Excalidraw (ücretsiz açık kaynak beyaz tahta) + A3 kâğıt",
+          offline_plan: "İnternetsiz A3 kâğıt ve resimli kelime kartları",
+          intro_step: "(5 dk) Öğrenciler iki şehir fotoğrafını karşılaştırır ve 2 öneri cümlesi paylaşır.",
+          dev_step: "(25 dk) 4'lü gruplar çevre dostu şehir haritası çizer ve İngilizce kuralları yazar.",
+          end_step: "(5 dk) Gruplar Galeri Yürüyüşü ile ürünleri gezip yıldız bırakır.",
+          assess_tech: "3 Ölçütlü Kontrol Listesi + Çıkış Bileti", assess_time: "5 Dakika",
+          assess_criteria: "4 doğru öneri cümlesi, tam grup katılımı ve anlaşılır sunum + Sandviç dönütü.",
+          diff_plan: "Destek için resimli kelime bankası; hızlı bitirenler için Audacity ile 30 sn ses kaydı.",
+          safety_kvkk: "Üyeliksiz araç kullanılır; öğrenci kişisel verisi paylaşılmaz."
+        }
+      }
+    },
+    scenarios: {
+      "p4": {
+        pid: "p4", author: "Su ve İyilik Nöbeti Ekibi", branch: "Fen Bilimleri + Din Kültürü + Sosyal Bilgiler + Rehberlik",
+        data: {
+          title: "Okulumuzda Su ve İyilik Nöbeti", grade_time: "7. Sınıf · 3 Ders Saati (120 dk)",
+          problem: "Okul lavabolarındaki su israfını teknoloji ve ortak sorumluluk bilinciyle nasıl önleyebiliriz?",
+          zones: "Araştırma, İş Birliği, Üretim, Sunum", samr: "M — Değiştirme (Modification)",
+          skills: "Eleştirel Düşünme, İş Birliği, Tasarruf & Emanet Bilinci, SDB",
+          tools_collab: "CryptPad ortak veri tablosu & EBA içerikleri",
+          tools_create: "MEB-KİT simülasyonu (HC-SR04 sensör), Inkscape afiş, Audacity okul anonsu",
+          ethics_kvkk: "Üyeliksiz açık kaynak araçlar, CC görseller, büyük kontrastlı yazı",
+          phase1: "(30 dk) Öğrenciler okuldaki su kullanımını gözlemler ve verileri CryptPad'e işler.",
+          phase2: "(25 dk) Din Kültürü (israf) ve Rehberlik (olumlu dil) birleştirilerek 3 çözüm seçilir.",
+          phase3: "(65 dk) Gruplar MEB-KİT simülasyonu, afiş ve ses kaydı üretip okula sunar.",
+          eval_process: "Gözlem formu + Trafik Işığı ara kontrolü",
+          eval_rubric: "Veri doğruluğu (%25), Değerler uyumu (%25), Üretim (%25), Sunum (%25)",
+          eval_peer: "2 Yıldız 1 Dilek akran dönütü + öz yansıtma kartı"
+        }
+      }
+    },
+    exit_tickets: {
+      "p1": { name: "Grup 1 (İngilizce)", three: "6 öğrenme alanı, Açık kaynak Web 2.0 (H5P/Audacity), 28 biçimlendirici teknik", two: "İç İçe Çemberler ve Trafik Işıkları", one: "Okulumuzda ÖBA MGT grubunu nasıl başlatırız?" },
+      "p4": { name: "Grup 4 (Fen Bilimleri)", three: "SAMR kahve modeli, 4 adımlı R+B+G+B istem, MEB-KİT simülasyon", two: "PhET + POE (Tahmin Et-Gözlemle-Açıkla)", one: "3B yazıcıda organel modelleri basıp görme dostu materyal üretmek!" }
+    }
+  };
+  applyResMobile();
+renderAll();
+}
+
+const RES_AUTH_KEY = "ys2026_trainer_auth";
+const RES_USER_H = "0b8c1a40-63857980";
+const RES_PASS_H = "e82fbeea-94095a96";
+const RES_COMBO_H = "634ea855-f2be763f";
+
+function dualHashRes(str) {
+  const bytes = new TextEncoder().encode(String(str));
+  let h1 = 0x811c9dc5 >>> 0;
+  let h2 = 5381 >>> 0;
+  for (let i = 0; i < bytes.length; i++) {
+    const x = bytes[i];
+    h1 = Math.imul((h1 ^ x) >>> 0, 0x01000193) >>> 0;
+    h2 = (Math.imul(h2, 33) ^ x) >>> 0;
+  }
+  return h1.toString(16).padStart(8, "0") + "-" + h2.toString(16).padStart(8, "0");
+}
+function isResTrainerAuthed() {
+  try { return sessionStorage.getItem(RES_AUTH_KEY) === RES_COMBO_H; }
+  catch { return false; }
+}
+function openResAuthModal() {
+  const err = document.getElementById("resAuthErr");
+  if (err) err.classList.remove("show");
+  const u = document.getElementById("resUserInput");
+  const p = document.getElementById("resPassInput");
+  if (u) u.value = "";
+  if (p) p.value = "";
+  document.getElementById("resAuthModal").classList.add("open");
+  setTimeout(() => { if (u) u.focus(); }, 40);
+}
+function closeResAuthModal() { document.getElementById("resAuthModal").classList.remove("open"); }
+function submitResTrainerLogin(ev) {
+  ev.preventDefault();
+  const uVal = (document.getElementById("resUserInput").value || "").trim();
+  const pVal = (document.getElementById("resPassInput").value || "").trim();
+  const ok = dualHashRes(uVal) === RES_USER_H && dualHashRes(pVal) === RES_PASS_H && dualHashRes(uVal + "::" + pVal + "::YS2026") === RES_COMBO_H;
+  if (ok) {
+    try { sessionStorage.setItem(RES_AUTH_KEY, RES_COMBO_H); } catch {}
+    closeResAuthModal();
+    clearCurrentOrAll();
+  } else {
+    const err = document.getElementById("resAuthErr");
+    if (err) err.classList.add("show");
+    const p = document.getElementById("resPassInput");
+    if (p) { p.value = ""; p.focus(); }
+  }
+}
+
+async function clearCurrentOrAll() {
+  if (!isResTrainerAuthed()) { openResAuthModal(); return; }
+  const ok = confirm(
+    "⚠️ YENİ EĞİTİM İÇİN TÜM YANITLARI TEMİZLE\n\n" +
+    "5 gün boyunca tüm etkinliklerde kaydedilen testler, sınıflandırmalar, canlı duvarlar, Etkinlik Şablonları, Öğrenme Senaryoları, 3-2-1 çıkış biletleri ve katılımcı listesi kalıcı olarak sıfırlanacaktır.\n\n" +
+    "Farklı bir eğitim için tüm kayıtları temizlemek istediğinize emin misiniz?"
+  );
+  if (!ok) return;
+  const newEpoch = Date.now();
+  if (serverOnline) {
+    const r = await fetch("/api/reset-results", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ auth_token: RES_COMBO_H })
+    });
+    if (!r.ok) { alert("❌ Sunucu sıfırlama reddedildi (yetki hatası)."); return; }
+  } else if (window.location.protocol.startsWith("http")) {
+    const rm = ensureResRoom();
+    const sig = dualHashRes(rm + "::0::0::" + String(newEpoch) + "::" + RES_COMBO_H);
+    if (!resMqtt) startResCloudStream();
+    if (resMqtt) {
+      Object.keys(DATA.participants || {}).forEach(pid => {
+        resMqtt.publish(getResRosterTopic() + "/" + pid, "", true);
+      });
+      resMqtt.publish(getResSlideTopic(), JSON.stringify({ t: "reset", reset_epoch: newEpoch, sig, ts: newEpoch }), true);
+    }
+  }
+  localStorage.removeItem("ys2026_local_snapshot");
+  localStorage.removeItem("ys2026_v5_all_answers");
+  localStorage.removeItem("ys2026_v5_tpl_wizard");
+  localStorage.removeItem("ys2026_v5_scn_wizard");
+  localStorage.setItem("ys2026_trainer_live_state", JSON.stringify({ slide: 0, started: false, ts: newEpoch }));
+  localStorage.setItem("ys2026_v5_reset_epoch", String(newEpoch));
+  demoMode = false;
+  DATA = { participants: {}, quiz_answers: {}, cls_answers: {}, warmup_posts: {}, exit_tickets: {}, templates: {}, scenarios: {} };
+  applyResMobile();
+renderAll();
+  alert("✅ Tüm katılımcı yanıtları, şablonlar ve senaryolar yeni eğitim için başarıyla temizlendi!");
+}
+
+function renderSidebar() {
+  const st = document.getElementById("sidebarTitle");
+  if (st) st.textContent = `📋 Etkinlik Seçin (${ACTIVITIES.length} Etkinlik)`;
+  const list = dayFilter === "all" ? ACTIVITIES : ACTIVITIES.filter(a => a.day === dayFilter);
+  document.getElementById("actList").innerHTML = list.map(a => {
+    const cnt = countResponsesFor(a);
+    const kindIcon = a.kind === "quiz" ? "🎯" : a.kind === "classifier" ? "⚖️" : a.kind === "warmup" ? "💬" : a.kind === "templates" ? "📋" : a.kind === "scenarios" ? "🚀" : "📝";
+    return `
+      <button class="act-item ${a.key === selectedKey ? "active" : ""}" onclick="selectActivity('${a.key}')">
+        <div class="act-item-top">
+          <span>${kindIcon} ${esc(a.day_label)} · Slayt ${a.slide_id}</span>
+          <span class="cnt-badge">${cnt} yanıt</span>
+        </div>
+        <strong>${esc(a.title)}</strong>
+      </button>
+    `;
+  }).join("");
+}
+
+function renderSummary() {
+  const totalP = Object.keys(DATA.participants || {}).length;
+  let totalSubmissions = 0;
+  Object.values(DATA.quiz_answers || {}).forEach(qm => Object.values(qm).forEach(pm => totalSubmissions += Object.keys(pm).length));
+  Object.values(DATA.cls_answers || {}).forEach(cm => Object.values(cm).forEach(pm => totalSubmissions += Object.keys(pm).length));
+  const totalWall = Object.values(DATA.warmup_posts || {}).reduce((acc, arr) => acc + arr.length, 0);
+  const totalProducts = Object.keys(DATA.templates || {}).length + Object.keys(DATA.scenarios || {}).length;
+
+  document.getElementById("summaryStrip").innerHTML = `
+    <div class="sum-card"><span>Bağlı / Yanıt Veren Katılımcı</span><strong>${totalP}</strong></div>
+    <div class="sum-card"><span>Toplam Test & Sınıflandırma Yanıtı</span><strong>${totalSubmissions}</strong></div>
+    <div class="sum-card"><span>Canlı Görüş Panosu Mesajı</span><strong>${totalWall}</strong></div>
+    <div class="sum-card"><span>Gönderilen Şablon & Senaryo</span><strong>${totalProducts}</strong></div>
+  `;
+}
+
+function renderMain() {
+  const act = ACTIVITIES.find(a => a.key === selectedKey) || ACTIVITIES[0];
+  const panel = document.getElementById("resultsPanel");
+  const head = `
+    <div class="panel-head">
+      <div>
+        <span class="badge">${esc(act.day_label)} · Slayt ${act.slide_id} · ${esc(act.badge)}</span>
+        <h2>${esc(act.title)}</h2>
+        <div class="sub">Etkinlik sonrası sınıf sonuç görünümü · ${revealAnswers ? "Doğru cevaplar AÇIK" : "Doğru cevaplar GİZLİ (tartışma modu)"}</div>
+      </div>
+      <div class="no-print" style="display:flex;gap:8px;flex-wrap:wrap;">
+        <a class="btn ok" style="font-size:14px;" href="index.html?slayt=${act.slide_id}">Slayt ${act.slide_id}'ye Git →</a>
+      </div>
+    </div>
+  `;
+
+  if (act.kind === "quiz") {
+    const qmap = DATA.quiz_answers[act.quiz_id] || {};
+    const letters = ["A", "B", "C", "D"];
+    let anyVote = false;
+    const pScores = {};
+
+    const cardsHtml = act.questions.map((q, qi) => {
+      const pmap = qmap[String(qi)] || {};
+      const entries = Object.entries(pmap);
+      const tot = entries.length;
+      if (tot > 0) anyVote = true;
+      let correctVotes = 0;
+      const byOpt = q.options.map(() => []);
+      entries.forEach(([pid, optIdx]) => {
+        if (!pScores[pid]) pScores[pid] = { ok: 0, tot: 0 };
+        pScores[pid].tot++;
+        if (optIdx === q.answer) { correctVotes++; pScores[pid].ok++; }
+        if (byOpt[optIdx]) byOpt[optIdx].push(getParticipantLabel(pid));
+      });
+      const accPct = tot ? Math.round((correctVotes / tot) * 100) : 0;
+
+      return `
+        <div class="q-result-card">
+          <div class="q-res-top">
+            <div class="q-res-title">Soru ${qi + 1}. ${esc(q.q)}</div>
+            ${tot > 0
+              ? (revealAnswers
+                  ? `<span class="acc-pill">✅ %${accPct} Doğru (${correctVotes}/${tot})</span>`
+                  : `<span class="acc-pill neutral">🗳️ ${tot} Katılımcı Yanıtladı</span>`)
+              : `<span class="acc-pill neutral">Henüz yanıt yok</span>`}
+          </div>
+          <div class="opt-bar-list">
+            ${q.options.map((opt, oi) => {
+              const voters = byOpt[oi];
+              const pct = tot ? Math.round((voters.length / tot) * 100) : 0;
+              const isAns = revealAnswers && oi === q.answer;
+              return `
+                <div class="opt-bar-row ${isAns ? "is-answer" : ""}">
+                  <div class="opt-bar-meta">
+                    <span><b>${letters[oi]})</b> ${esc(opt)} ${isAns ? " ✅" : ""}</span>
+                    <span><b>${voters.length} kişi (%${pct})</b></span>
+                  </div>
+                  <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
+                  ${voters.length ? `<div class="voters-line">Seçenler: ${voters.map(v => esc(v)).join(", ")}</div>` : ""}
+                </div>
+              `;
+            }).join("")}
+          </div>
+          ${revealAnswers ? `<div class="explain-box">💡 <b>Açıklama:</b> ${esc(q.explanation)}</div>` : ""}
+        </div>
+      `;
+    }).join("");
+
+    const boardRows = Object.entries(pScores).sort((a, b) => b[1].ok - a[1].ok);
+    const tableHtml = boardRows.length ? `
+      <div style="margin-top:20px;">
+        <h3 style="font-size:20px;color:var(--navy);margin-bottom:8px;">🏆 Katılımcı Katılım & Başarı Özeti (${boardRows.length} kişi)</h3>
+        <table class="p-table">
+          <thead><tr><th>#</th><th>Katılımcı</th><th>Yanıtlanan</th>${revealAnswers ? "<th>Doğru Sayısı</th><th>Başarı Oranı</th>" : ""}</tr></thead>
+          <tbody>
+            ${boardRows.map(([pid, sc], idx) => `
+              <tr>
+                <td><b>${idx + 1}</b></td>
+                <td><b>${esc(getParticipantLabel(pid))}</b></td>
+                <td>${sc.tot} / ${act.questions.length}</td>
+                ${revealAnswers ? `<td style="color:var(--ok);font-weight:800;">${sc.ok} doğru</td><td><b>%${Math.round((sc.ok / act.questions.length) * 100)}</b></td>` : ""}
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      </div>
+    ` : "";
+
+    panel.innerHTML = head + (!anyVote ? `<div class="empty-state">📱 Bu test için henüz katılımcı yanıtı gelmedi.<br>Katılımcılar cep telefonlarından yanıtladıkça grafikler burada <b>otomatik</b> güncellenir; prova için üstteki <b>✨ Örnek Veri</b> butonunu deneyebilirsiniz.</div><div style="margin-top:16px;">${cardsHtml}</div>` : (cardsHtml + tableHtml));
+    return;
+  }
+
+  if (act.kind === "classifier") {
+    const cmap = DATA.cls_answers[act.quiz_id] || {};
+    let anyVote = false;
+    const rowsHtml = act.items.map((it, ii) => {
+      const pmap = cmap[String(ii)] || {};
+      const entries = Object.entries(pmap);
+      const tot = entries.length;
+      if (tot > 0) anyVote = true;
+      const byCat = act.categories.map(() => []);
+      entries.forEach(([pid, ci]) => { if (byCat[ci]) byCat[ci].push(getParticipantLabel(pid)); });
+      return `
+        <div class="q-result-card">
+          <div class="q-res-top">
+            <div class="q-res-title">${esc(it.text)}</div>
+            <span class="acc-pill neutral">🗳️ ${tot} yanıt</span>
+          </div>
+          <div class="opt-bar-list">
+            ${act.categories.map((cat, ci) => {
+              const voters = byCat[ci];
+              const pct = tot ? Math.round((voters.length / tot) * 100) : 0;
+              const isAns = revealAnswers && ci === it.answer;
+              return `
+                <div class="opt-bar-row ${isAns ? "is-answer" : ""}">
+                  <div class="opt-bar-meta">
+                    <span><b>${esc(cat)}</b> ${isAns ? " ✅" : ""}</span>
+                    <span><b>${voters.length} kişi (%${pct})</b></span>
+                  </div>
+                  <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
+                  ${voters.length ? `<div class="voters-line">Seçenler: ${voters.map(v => esc(v)).join(", ")}</div>` : ""}
+                </div>
+              `;
+            }).join("")}
+          </div>
+          ${revealAnswers ? `<div class="explain-box">💡 <b>Açıklama:</b> ${esc(it.explain || it.explanation || "")}</div>` : ""}
+        </div>
+      `;
+    }).join("");
+    panel.innerHTML = head + (!anyVote ? `<div class="empty-state">📱 Bu sınıflandırma etkinliği için henüz yanıt gelmedi. Katılımcılar gönderdikçe canlı güncellenir.</div><div style="margin-top:16px;">${rowsHtml}</div>` : rowsHtml);
+    return;
+  }
+
+  if (act.kind === "warmup") {
+    const posts = DATA.warmup_posts[String(act.slide_id)] || [];
+    const promptBanner = `<div style="background:var(--navy-soft);border-left:5px solid var(--navy);border-radius:12px;padding:14px 18px;font-size:18px;font-weight:800;color:var(--navy);margin-bottom:16px;">💬 Soru: ${esc(act.prompt)}</div>`;
+    const grid = posts.length
+      ? `<div class="wall-grid">${posts.slice().reverse().map(p => `
+          <div class="post-card">
+            <div class="post-author">👤 ${esc(getParticipantLabel(p.pid, p.name))}</div>
+            <div class="post-body">“${esc(p.text)}”</div>
+          </div>`).join("")}</div>`
+      : `<div class="empty-state">💬 Bu görüş panosuna henüz mesaj gönderilmedi.<br>Katılımcılar cep telefonlarından yanıtlarını gönderdiğinde kartlar burada büyük puntolarla listelenir.</div>`;
+    panel.innerHTML = head + promptBanner + grid;
+    return;
+  }
+
+  if (act.kind === "templates") {
+    const items = Object.values(DATA.templates || {});
+    const cards = items.length ? items.slice().reverse().map((it, idx) => {
+      const d = it.data || {};
+      const who = hideNames ? `Grup / Öğretmen #${idx + 1}` : `${it.author || "Katılımcı"}${it.branch ? " (" + it.branch + ")" : ""}`;
+      return `<div class="q-result-card">
+        <div class="q-res-top"><div class="q-res-title">📋 ${esc(d.title || "Başlıksız Etkinlik")}</div><span class="acc-pill neutral">👤 ${esc(who)}</span></div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px;font-size:15.5px;line-height:1.45;">
+          <div><b>Sınıf & Süre:</b> ${esc(d.grade || "-")} · ${esc(d.duration || "-")}</div>
+          <div><b>Ünite:</b> ${esc(d.unit || "-")}</div>
+          <div><b>Kazanım:</b> ${esc(d.outcome || "-")}</div>
+          <div><b>Alanlar & 4C:</b> ${esc(d.zones || "-")} · ${esc(d.skills4c || "-")}</div>
+          <div><b>Teknik & Değer:</b> ${esc(d.technique || "-")}</div>
+          <div><b>Oturma Düzeni:</b> ${esc(d.layout || "-")}</div>
+          <div><b>Araçlar & B Planı:</b> ${esc(d.tools || "-")} | <i>B Planı:</i> ${esc(d.offline_plan || "-")}</div>
+          <div><b>Giriş:</b> ${esc(d.intro_step || "-")}</div>
+          <div><b>Geliştirme:</b> ${esc(d.dev_step || "-")}</div>
+          <div><b>Sonuç:</b> ${esc(d.end_step || "-")}</div>
+          <div><b>Ölçme (${esc(d.assess_time || "-")}):</b> ${esc(d.assess_tech || "-")} — ${esc(d.assess_criteria || "-")}</div>
+          <div><b>Farklılaştırma & KVKK:</b> ${esc(d.diff_plan || "-")} | ${esc(d.safety_kvkk || "-")}</div>
+        </div>
+      </div>`;
+    }).join("") : `<div class="empty-state">📋 Henüz Aktif Öğrenme Etkinlik Şablonu gönderilmedi.<br>Katılımcılar Slayt 68'deki 6 adımlı kilitli sihirbazı tamamladıkça tüm şablonlar burada otomatik listelenir!</div>`;
+    panel.innerHTML = head + cards;
+    return;
+  }
+
+  if (act.kind === "scenarios") {
+    const items = Object.values(DATA.scenarios || {});
+    const cards = items.length ? items.slice().reverse().map((it, idx) => {
+      const d = it.data || {};
+      const who = hideNames ? `Senaryo Ekibi #${idx + 1}` : `${it.author || "Katılımcı"}${it.branch ? " (" + it.branch + ")" : ""}`;
+      return `<div class="q-result-card">
+        <div class="q-res-top"><div class="q-res-title">🚀 ${esc(d.title || "Başlıksız Senaryo")}</div><span class="acc-pill neutral">👤 ${esc(who)}</span></div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px;font-size:15.5px;line-height:1.45;">
+          <div><b>Sınıf & Süre:</b> ${esc(d.grade_time || "-")}</div>
+          <div><b>Gerçek Yaşam Problemi:</b> ${esc(d.problem || "-")}</div>
+          <div><b>Alanlar & SAMR:</b> ${esc(d.zones || "-")} · ${esc(d.samr || "-")}</div>
+          <div><b>4C & TYMM:</b> ${esc(d.skills || "-")}</div>
+          <div><b>Araçlar (Araştırma/Üretim):</b> ${esc(d.tools_collab || "-")} | ${esc(d.tools_create || "-")}</div>
+          <div><b>KVKK & Erişilebilirlik:</b> ${esc(d.ethics_kvkk || "-")}</div>
+          <div><b>1. Aşama:</b> ${esc(d.phase1 || "-")}</div>
+          <div><b>2. Aşama:</b> ${esc(d.phase2 || "-")}</div>
+          <div><b>3. Aşama:</b> ${esc(d.phase3 || "-")}</div>
+          <div><b>Değerlendirme:</b> ${esc(d.eval_process || "-")} · <b>Rubrik:</b> ${esc(d.eval_rubric || "-")} · <b>Akran/Öz:</b> ${esc(d.eval_peer || "-")}</div>
+        </div>
+      </div>`;
+    }).join("") : `<div class="empty-state">🚀 Henüz Teknoloji Odaklı Öğrenme Senaryosu gönderilmedi.<br>Katılımcılar Slayt 70'teki 5 adımlı kilitli sihirbazı tamamladıkça tüm senaryolar burada otomatik listelenir!</div>`;
+    panel.innerHTML = head + cards;
+    return;
+  }
+
+  if (act.kind === "exit") {
+    const tickets = Object.entries(DATA.exit_tickets || {});
+    const grid = tickets.length
+      ? `<div class="wall-grid">${tickets.reverse().map(([pid, t]) => `
+          <div class="post-card">
+            <div class="post-author">👤 ${esc(getParticipantLabel(pid, t.name))}</div>
+            <div class="exit-field"><b>3️⃣ 3 Yeni Bilgi:</b> ${esc(t.three || "-")}</div>
+            <div class="exit-field"><b>2️⃣ 2 Uygulama:</b> ${esc(t.two || "-")}</div>
+            <div class="exit-field"><b>1️⃣ 1 Soru / Öneri:</b> ${esc(t.one || "-")}</div>
+          </div>`).join("")}</div>`
+      : `<div class="empty-state">📝 Henüz 3-2-1 Çıkış Bileti gönderilmedi. Slayt 86'da katılımcılar gönderdikçe tüm yanıtlar burada sergilenecektir!</div>`;
+    panel.innerHTML = head + grid;
+  }
+}
+
+function renderAll() { renderSidebar(); renderSummary(); renderMain(); }
+
+applyResMobile();
+renderAll();
+fetchLiveResults(true);
+window.addEventListener("storage", ev => {
+  if (!serverOnline && !demoMode && (ev.key === "ys2026_local_snapshot" || ev.key === "ys2026_v5_reset_epoch")) {
+    loadLocalFallback();
+    applyResMobile();
+renderAll();
+  }
+});
+</script>
+</body>
+</html>
